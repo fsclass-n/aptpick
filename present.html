@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>aptpick · 온라인 발표</title>
+<meta name="description" content="aptpick 발표 자료를 브라우저에서 바로 발표할 수 있는 온라인 발표 화면. 전체 화면, 키보드 넘김, 발표 노트, 발표자 보기." />
+<meta name="theme-color" content="#1A1816" />
+<link rel="icon" href="frontend/public/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+:root{--navy:#1A1816;--suit:#35312E;--coral:#C2653A;--mint:#E1A47F;--bg:#F8F5F0;--sub:#cfc6bb;--bar:60px;
+  --sans:'Pretendard Variable',Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:#0e0d0c;color:#fff;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+a{text-decoration:none}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px;border-radius:8px}
+
+/* 상단 바 */
+.top{position:fixed;top:0;left:0;right:0;height:var(--bar);z-index:30;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(26,24,22,.92);backdrop-filter:blur(12px);transition:transform .3s,opacity .3s;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;white-space:nowrap}
+.logo img{width:30px;height:30px;border-radius:8px}
+.logo b{color:var(--coral)}
+.logo small{font-weight:600;color:var(--sub);font-size:13px;margin-left:6px}
+.counter{font:700 15px var(--sans);padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.1);margin-left:8px;white-space:nowrap}
+.sp{flex:1}
+.tb{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.09);font-weight:700;font-size:13.5px;white-space:nowrap;transition:background .2s}
+.tb:hover{background:rgba(255,255,255,.18)}
+.tb.on{background:var(--mint);color:var(--navy)}
+.tb.primary{background:var(--coral)}
+.tb kbd{font:700 11px var(--sans);opacity:.7;border:1px solid rgba(255,255,255,.4);border-radius:5px;padding:0 5px}
+body.idle .top{opacity:0;transform:translateY(-100%);pointer-events:none}
+body.idle{cursor:none}
+
+/* 무대 */
+.stage{position:fixed;top:var(--bar);left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:14px;touch-action:pan-y}
+body.idle .stage{top:0;padding:0}
+.slidebox{position:relative;width:min(100%,calc((100vh - var(--bar) - 28px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);transition:opacity .2s}
+body.idle .slidebox{width:min(100vw,calc(100vh * 16 / 9));border-radius:0}
+.slidebox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.nav{position:fixed;top:50%;z-index:20;width:54px;height:54px;border-radius:50%;background:rgba(26,24,22,.75);display:grid;place-items:center;font-size:24px;font-weight:800;transform:translateY(-50%);opacity:.0;transition:opacity .25s,background .2s}
+.nav.l{left:14px}.nav.r{right:14px}
+.stage:hover~.nav,.nav:focus-visible,body:not(.idle) .nav:hover{opacity:1}
+.nav:hover{background:var(--coral)}
+@media (hover:none){.nav{opacity:.85;width:46px;height:46px}}
+.progress{position:fixed;left:0;bottom:0;height:5px;width:100%;background:rgba(255,255,255,.1);z-index:25}
+.progress i{display:block;height:100%;width:0;background:var(--mint);transition:width .3s}
+.blackout{position:fixed;inset:0;background:#000;z-index:60;display:none;place-items:center;color:#555;font-size:14px}
+.blackout.show{display:grid}
+
+/* 발표 노트 */
+.notes{position:fixed;left:0;right:0;bottom:0;z-index:35;max-height:46vh;background:rgba(26,24,22,.97);box-shadow:0 -20px 60px rgba(0,0,0,.5);padding:18px 24px 26px;transform:translateY(105%);transition:transform .3s;overflow:auto}
+.notes.show{transform:none}
+.notes h2{font-size:13px;color:var(--mint);letter-spacing:.1em;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.notes p{font-size:clamp(17px,2vw,24px);line-height:1.75;max-width:1000px;color:#fff}
+.notes .fs{margin-left:auto;display:flex;gap:6px}
+.notes .fs button{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);font-weight:800}
+
+/* 목록 */
+.grid{position:fixed;inset:0;z-index:50;background:rgba(14,13,12,.96);padding:calc(var(--bar) + 16px) 20px 24px;overflow:auto;display:none}
+.grid.show{display:block}
+.grid ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;max-width:1400px;margin:0 auto}
+.grid button{display:block;width:100%;text-align:left;border-radius:14px;overflow:hidden;background:var(--suit);box-shadow:0 0 0 2px transparent;transition:.2s}
+.grid button:hover,.grid button.cur{box-shadow:0 0 0 3px var(--coral);transform:translateY(-3px)}
+.grid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#fff}
+.grid span{display:block;padding:8px 12px 10px;font-size:13px;font-weight:700;color:var(--sub)}
+.grid span b{color:var(--mint);margin-right:6px}
+
+/* 도움말 토스트 */
+.help{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:40;background:rgba(26,24,22,.95);border-radius:18px;padding:14px 22px;font-size:14px;color:var(--sub);display:flex;gap:18px;flex-wrap:wrap;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,.12);transition:opacity .5s;max-width:92vw}
+.help kbd{font:700 12px var(--sans);background:rgba(255,255,255,.12);border-radius:6px;padding:2px 8px;color:#fff;margin-right:4px}
+.help.hide{opacity:0;pointer-events:none}
+body.presenter .help{display:none}
+
+/* 발표자 보기 */
+body.presenter .stage{display:none}
+body.presenter .nav{display:none}
+.pv{display:none;position:fixed;top:var(--bar);left:0;right:0;bottom:5px;padding:14px;gap:14px;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+body.presenter .pv{display:grid}
+.pv .main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.pv .cur{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.pv .cur .slidebox{width:min(100%,calc((100vh - var(--bar) - 130px) * 16 / 9))}
+.pv .ctrl{display:flex;gap:10px;align-items:center;justify-content:center}
+.pv .ctrl .tb{height:46px;padding:0 22px;font-size:15px}
+.pv .side{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.pv .card{background:rgba(255,255,255,.06);border-radius:18px;padding:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pv .card h3{font-size:12px;letter-spacing:.1em;color:var(--mint);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.pv .next .slidebox{width:100%;border-radius:10px}
+.pv .timer{display:flex;align-items:center;gap:12px}
+.pv .timer b{font:800 clamp(34px,4vw,52px) var(--sans);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.pv .timer .tb{height:34px;padding:0 12px}
+.pv .nt{flex:1;min-height:0;display:flex;flex-direction:column}
+.pv .nt p{flex:1;overflow:auto;font-size:var(--nfs,20px);line-height:1.75}
+.pv .nt .fs{display:flex;gap:6px}
+.pv .nt .fs button{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.12);font-weight:800}
+
+@media (max-width:900px){
+  .logo small,.tb .lb{display:none}
+  .tb{padding:0 12px}
+  .pv{grid-template-columns:1fr;overflow:auto}
+  .pv .cur .slidebox{width:100%}
+}
+@media (max-width:560px){
+  :root{--bar:54px}
+  .counter{margin-left:0}
+  .tb.opt,#bPresenter{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="logo" href="index.html" aria-label="포트폴리오로 돌아가기"><img src="frontend/public/favicon.svg" alt="" width="30" height="30" /><span>apt<b>pick</b></span><small id="modeLabel">온라인 발표</small></a>
+  <span class="counter" id="counter" aria-live="polite">1 / 1</span>
+  <span class="sp"></span>
+  <button class="tb opt" id="bBlack" title="화면 끄기 (B)">■<span class="lb"> 블랙</span></button>
+  <button class="tb" id="bGrid" title="슬라이드 목록 (G)">▦<span class="lb"> 목록</span> <kbd>G</kbd></button>
+  <button class="tb" id="bNotes" title="발표 노트 (N)">✎<span class="lb"> 노트</span> <kbd>N</kbd></button>
+  <button class="tb primary" id="bPresenter" title="발표자 보기 창 열기 (P)">🖥<span class="lb"> 발표자 보기</span> <kbd>P</kbd></button>
+  <button class="tb" id="bFull" title="전체 화면 (F)">⛶<span class="lb"> 전체 화면</span> <kbd>F</kbd></button>
+  <a class="tb opt" id="aPptx" href="docs/프로젝트_발표자료.pptx" download title="원본 PPTX 내려받기">⬇<span class="lb"> PPTX</span></a>
+  <a class="tb opt" id="aOffice" href="#" target="_blank" rel="noopener" title="Microsoft PowerPoint Online에서 원본 PPTX 열기">↗<span class="lb"> PowerPoint Online</span></a>
+</header>
+
+<main class="stage" id="stage" aria-label="발표 슬라이드">
+  <div class="slidebox" id="box"><img id="img" alt="" draggable="false" /></div>
+</main>
+<button class="nav l" id="prev" aria-label="이전 슬라이드">‹</button>
+<button class="nav r" id="next" aria-label="다음 슬라이드">›</button>
+
+<section class="pv" id="pv" aria-label="발표자 보기">
+  <div class="main">
+    <div class="cur"><div class="slidebox"><img id="pvCur" alt="" draggable="false" /></div></div>
+    <div class="ctrl"><button class="tb" id="pvPrev">‹ 이전</button><button class="tb primary" id="pvNext">다음 ›</button></div>
+  </div>
+  <div class="side">
+    <div class="card next"><h3><span>다음 슬라이드</span><span id="pvNextNo"></span></h3><div class="slidebox"><img id="pvNextImg" alt="" draggable="false" /></div></div>
+    <div class="card"><h3><span>경과 시간</span></h3><div class="timer"><b id="tm">00:00</b><button class="tb" id="tmGo">▶ 시작</button><button class="tb" id="tmReset">초기화</button></div></div>
+    <div class="card nt"><h3><span id="pvTitle">발표 노트</span><span class="fs"><button id="fsDown" aria-label="글자 작게">A−</button><button id="fsUp" aria-label="글자 크게">A+</button></span></h3><p id="pvNotes"></p></div>
+  </div>
+</section>
+
+<div class="progress" aria-hidden="true"><i id="prog"></i></div>
+
+<section class="notes" id="notes" aria-label="발표 노트">
+  <h2><span id="ntTitle">발표 노트</span><span class="fs"><button id="nDown" aria-label="글자 작게">A−</button><button id="nUp" aria-label="글자 크게">A+</button></span></h2>
+  <p id="ntText"></p>
+</section>
+
+<section class="grid" id="grid" aria-label="슬라이드 목록"><ol id="gridList"></ol></section>
+
+<div class="help" id="help">
+  <span><kbd>←</kbd><kbd>→</kbd> 넘기기</span><span><kbd>F</kbd> 전체 화면</span><span><kbd>N</kbd> 발표 노트</span><span><kbd>G</kbd> 목록</span><span><kbd>P</kbd> 발표자 보기</span><span><kbd>B</kbd> 화면 끄기</span>
+</div>
+<div class="blackout" id="black" role="button" tabindex="0" aria-label="화면 끄기 해제">클릭하거나 B 키로 돌아가기</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;background:#fff;color:#000;padding:24px;text-align:center">온라인 발표 화면에는 JavaScript가 필요합니다. <a href="docs/프로젝트_발표자료.pptx" style="color:#0b8a68">PPTX 파일 내려받기</a></p></noscript>
+
+<script src="assets/slides/slides.js"></script>
+<script>
+/* =====================================================================
+   온라인 발표 화면
+   · 슬라이드 이미지·제목·발표 노트는 assets/slides/slides.js (자동 생성)에서 읽습니다.
+     PPTX를 고친 뒤에는 `python tools/export_present_assets.py`로 다시 만드세요.
+   · 발표자 보기(?view=presenter)와 청중 화면은 BroadcastChannel로 같은 슬라이드를 따라갑니다.
+   ===================================================================== */
+const S = window.SLIDES || [];
+const PPTX = "docs/프로젝트_발표자료.pptx";
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const isPresenter = params.get("view") === "presenter";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let idx = 0;
+
+/* --- 초기화 --- */
+if (isPresenter) { document.body.classList.add("presenter"); $("modeLabel").textContent = "발표자 보기"; document.title = "aptpick · 발표자 보기"; $("bPresenter").style.display = "none"; }
+$("aOffice").href = "https://view.officeapps.live.com/op/view.aspx?src=" + encodeURIComponent(new URL(PPTX, location.href).href);
+$("gridList").innerHTML = S.map((s, i) => `<li><button data-i="${i}" aria-label="슬라이드 ${i + 1}: ${s.title}"><img src="${s.img}" alt="" loading="lazy" /><span><b>${String(i + 1).padStart(2, "0")}</b>${s.title}</span></button></li>`).join("");
+if (!S.length) { $("counter").textContent = "슬라이드 없음"; }
+
+/* --- 동기화 (청중 화면 ↔ 발표자 보기) --- */
+const bc = "BroadcastChannel" in window ? new BroadcastChannel("aptpick-present") : null;
+if (bc) bc.onmessage = (e) => {
+  if (e.data.t === "go") go(e.data.i, true);
+  else if (e.data.t === "hello") bc.postMessage({ t: "go", i: idx });
+};
+
+/* --- 슬라이드 이동 --- */
+const cache = {};
+const pre = (i) => { if (S[i] && !cache[i]) { const im = new Image(); im.src = S[i].img; cache[i] = im; } };
+function setImg(el, i) { el.src = S[i].img; el.alt = `슬라이드 ${i + 1}: ${S[i].title}`; }
+function go(i, remote) {
+  if (!S.length) return;
+  i = Math.max(0, Math.min(S.length - 1, i));
+  idx = i;
+  const img = $("img");
+  if (!reduce) img.style.opacity = 0;
+  setImg(img, i); if (!reduce) requestAnimationFrame(() => { img.style.opacity = 1; });
+  img.style.transition = reduce ? "none" : "opacity .2s";
+  setImg($("pvCur"), i);
+  if (i + 1 < S.length) { setImg($("pvNextImg"), i + 1); $("pvNextNo").textContent = `${i + 2} / ${S.length}`; } else { $("pvNextImg").removeAttribute("src"); $("pvNextImg").alt = ""; $("pvNextNo").textContent = "마지막 슬라이드"; }
+  const n = S[i].notes || "(이 슬라이드에는 발표 노트가 없습니다.)";
+  $("ntText").textContent = n; $("pvNotes").textContent = n;
+  $("ntTitle").textContent = `발표 노트 · ${i + 1}. ${S[i].title}`; $("pvTitle").textContent = `발표 노트 · ${i + 1}. ${S[i].title}`;
+  $("counter").textContent = `${i + 1} / ${S.length}`;
+  $("prog").style.width = ((i + 1) / S.length * 100) + "%";
+  $("prev").style.visibility = i === 0 ? "hidden" : ""; $("next").style.visibility = i === S.length - 1 ? "hidden" : "";
+  document.querySelectorAll("#gridList button").forEach((b, k) => b.classList.toggle("cur", k === i));
+  pre(i + 1); pre(i + 2); pre(i - 1);
+  history.replaceState(null, "", location.pathname + location.search + "#" + (i + 1));
+  if (!remote && bc) bc.postMessage({ t: "go", i });
+}
+const next = () => go(idx + 1), prev = () => go(idx - 1);
+$("prev").onclick = prev; $("next").onclick = next; $("pvPrev").onclick = prev; $("pvNext").onclick = next;
+
+/* --- 키보드 --- */
+addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { if (document.activeElement && ["BUTTON", "A"].includes(document.activeElement.tagName) && (k === " " || k === "Enter")) return; e.preventDefault(); next(); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === "Home") { e.preventDefault(); go(0); }
+  else if (k === "End") { e.preventDefault(); go(S.length - 1); }
+  else if (k === "f" || k === "F") toggleFull();
+  else if (k === "n" || k === "N") toggleNotes();
+  else if (k === "g" || k === "G") toggleGrid();
+  else if (k === "p" || k === "P") openPresenter();
+  else if (k === "b" || k === "B") $("black").classList.toggle("show");
+  else if (k === "Escape") { $("grid").classList.remove("show"); $("notes").classList.remove("show"); $("black").classList.remove("show"); syncBtn(); }
+});
+
+/* --- 클릭 · 스와이프 --- */
+let sx = null, sy = null;
+$("stage").addEventListener("pointerdown", (e) => { sx = e.clientX; sy = e.clientY; });
+$("stage").addEventListener("pointerup", (e) => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { dx < 0 ? next() : prev(); }
+  else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { const r = $("box").getBoundingClientRect(); (e.clientX - r.left) < r.width * .3 ? prev() : next(); }
+});
+
+/* --- 전체 화면 · 유휴 시 UI 숨김 --- */
+function toggleFull() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {});
+}
+$("bFull").onclick = toggleFull;
+let idleT = 0;
+function wake() { document.body.classList.remove("idle"); clearTimeout(idleT); if (document.fullscreenElement && !isPresenter) idleT = setTimeout(() => document.body.classList.add("idle"), 2500); }
+addEventListener("mousemove", wake); addEventListener("pointerdown", wake);
+document.addEventListener("fullscreenchange", () => { $("bFull").classList.toggle("on", !!document.fullscreenElement); wake(); });
+
+/* --- 노트 · 목록 · 블랙 --- */
+let nfs = 24;
+function syncBtn() { $("bNotes").classList.toggle("on", $("notes").classList.contains("show")); $("bGrid").classList.toggle("on", $("grid").classList.contains("show")); }
+function toggleNotes() { if (isPresenter) return; $("notes").classList.toggle("show"); syncBtn(); }
+function toggleGrid() { $("grid").classList.toggle("show"); syncBtn(); }
+$("bNotes").onclick = toggleNotes; $("bGrid").onclick = toggleGrid;
+$("bBlack").onclick = () => $("black").classList.add("show");
+$("black").onclick = () => $("black").classList.remove("show");
+$("gridList").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { go(+b.dataset.i); toggleGrid(); } });
+$("nUp").onclick = () => { nfs = Math.min(40, nfs + 2); $("ntText").style.fontSize = nfs + "px"; };
+$("nDown").onclick = () => { nfs = Math.max(14, nfs - 2); $("ntText").style.fontSize = nfs + "px"; };
+let pfs = 20;
+$("fsUp").onclick = () => { pfs = Math.min(40, pfs + 2); document.documentElement.style.setProperty("--nfs", pfs + "px"); };
+$("fsDown").onclick = () => { pfs = Math.max(14, pfs - 2); document.documentElement.style.setProperty("--nfs", pfs + "px"); };
+if (isPresenter) { $("bNotes").style.display = "none"; $("bBlack").style.display = "none"; }
+
+/* --- 발표자 보기 창 --- */
+function openPresenter() {
+  if (isPresenter) return;
+  const w = window.open(`present.html?view=presenter#${idx + 1}`, "aptpick-presenter", "popup=yes,width=1360,height=860");
+  if (!w) alert("팝업이 차단되어 발표자 보기를 열 수 없어요. 브라우저의 팝업 허용 후 다시 눌러 주세요.");
+}
+$("bPresenter").onclick = openPresenter;
+
+/* --- 타이머 (발표자 보기) --- */
+let tStart = 0, tAcc = 0, tRun = false;
+const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function tick() { const s = (tAcc + (tRun ? Date.now() - tStart : 0)) / 1000; $("tm").textContent = fmt(s); }
+setInterval(tick, 250);
+$("tmGo").onclick = () => {
+  if (tRun) { tAcc += Date.now() - tStart; tRun = false; $("tmGo").textContent = "▶ 계속"; }
+  else { tStart = Date.now(); tRun = true; $("tmGo").textContent = "⏸ 일시정지"; }
+};
+$("tmReset").onclick = () => { tAcc = 0; tRun = false; $("tm").textContent = "00:00"; $("tmGo").textContent = "▶ 시작"; };
+
+/* --- 시작 --- */
+const h = parseInt(location.hash.slice(1), 10);
+go(Number.isFinite(h) ? h - 1 : 0, true);
+if (bc) bc.postMessage({ t: "hello" });
+setTimeout(() => $("help").classList.add("hide"), 6000);
+addEventListener("keydown", () => $("help").classList.add("hide"), { once: true });
+$("stage").focus && $("stage").setAttribute("tabindex", "-1");
+</script>
+</body>
+</html>
