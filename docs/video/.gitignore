@@ -1,0 +1,4 @@
+# 작업용 중간 산출물 (재생성 가능)
+work/
+# 본편(약 89MB)은 저장소 용량을 늘리지 않도록 GitHub Release 첨부로 배포
+aptpick_final.mp4
