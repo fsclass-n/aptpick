@@ -79,3 +79,17 @@ cd frontend && npm ci && npm run dev                                       # htt
 | 홍기흥 | Backend · Database · Infrastructure |
 
 © 2026 aptpick. All rights reserved.
+
+## 발표·시연 영상 (10분)
+
+- 본편 `aptpick_final.mp4`(1920×1080 · 30fps · 약 89MB)는 저장소 용량을 늘리지 않도록 **GitHub Release 첨부 파일**로 배포합니다. (자막 `docs/video/aptpick_final.srt`)
+- 60초 하이라이트(Life Pick 추천과 근거): [`docs/video/aptpick_highlight.mp4`](docs/video/aptpick_highlight.mp4)
+- 내레이션은 박미금(여성) 설정의 **합성 음성**(`ko-KR-SunHiNeural`)이며, 화면의 수치는 가상 샘플 데이터입니다.
+- 대본·장면은 `docs/video/tools/video_scenes.py`, 재제작은 `tts.py` → `export_slides.ps1` → `record_demo.py` → `compose.py` 순서 (기획 문서: `docs/산출물/영상_녹화_프롬프트.md`)
+
+| 시간 | 내용 |
+|---|---|
+| 00:00 | PPT 발표 (1~14장) |
+| 03:00 | Netlify 데모 — 일반 회원: Life Pick 추천·3단 가격·AI 가격 예측·시장 분석·가격 알림·`/admin` 차단 |
+| 06:36 | 테스트 관리자: 대시보드·데이터 관제·모델 관제·회원 관리(마스킹·읽기 전용)·리포트·API 문서·자동 테스트 |
+| 09:00 | 클로징 (15·16장) |
