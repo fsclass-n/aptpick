@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aptpick · 데이터로 분석하고, AI로 찾는 나에게 맞는 부동산</title>
+<meta name="description" content="공공 실거래 데이터와 AI로 실거래가·호가·AI 추정가를 구분하고, 라이프스타일에 맞는 아파트를 근거와 함께 추천하는 4인 팀 프로젝트 aptpick 포트폴리오.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="aptpick · 데이터로 분석하고, AI로 찾는 나에게 맞는 부동산">
+<meta property="og:description" content="10분 발표·시연 영상과 3분 하이라이트로 보는 aptpick. 3단 가격 구분 · Life Pick · 측정으로 고친 AI · 3중 권한.">
+<meta property="og:image" content="https://fsclass-n.github.io/aptpick/docs/video/video-thumbnail.png">
+<meta name="theme-color" content="#1A1816">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231a1816'/%3E%3Cpath d='M14 47V29.5L32 16l18 13.5V47H39V36H25v11z' fill='%23f8f5f0'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%23c2653a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#1A1816;--ink2:#35312E;--ink3:#4A4541;--ivory:#F8F5F0;--card:#fff;--line:#E6DFD4;
+  --clay:#C2653A;--clayd:#A9522C;--clayl:#E1A47F;--sage:#6A8F5D;--pick:#3F7A4F;
+  --up:#D92D4A;--down:#2F62D8;--flat:#78716C;--warn:#B25B07;--warns:#FDF5E6;--sub:#78716C;
+  --r:22px;--max:1200px;
+  --font:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{word-break:keep-all;overflow-wrap:break-word;font-family:var(--font);background:var(--ivory);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px;border-radius:6px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--clay)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:12.5px;font-weight:700;background:#fff;border:1px solid var(--line);color:var(--ink2)}
+.chip.warn{background:var(--warns);border-color:var(--warn);color:var(--warn)}
+.chip.clay{background:var(--clay);border-color:var(--clay);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s,background .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.primary{background:var(--clay);color:#fff;box-shadow:0 8px 24px -8px rgba(194,101,58,.7)}
+.btn.primary:hover{background:var(--clayd)}
+.btn.ghost{border:1.5px solid rgba(255,255,255,.35);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.btn.line{border:1.5px solid var(--ink);color:var(--ink)}
+.btn.line:hover{background:var(--ink);color:#fff}
+
+/* ---------- top bar ---------- */
+.top{position:fixed;inset:0 0 auto 0;z-index:60;transition:background .3s,box-shadow .3s}
+.top.solid{background:rgba(248,245,240,.88);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;letter-spacing:-.04em}
+.logo svg{width:32px;height:32px}
+.logo b{color:var(--clay)}
+.top.dark:not(.solid){color:#fff}
+.nav{display:flex;gap:26px;font-size:14.5px;font-weight:600}
+.nav a{opacity:.8;transition:opacity .2s}.nav a:hover{opacity:1}
+.top .btn{padding:9px 18px;font-size:14px}
+.prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--clay)}
+.burger{display:none;width:42px;height:42px;border-radius:12px}
+.burger i{display:block;width:20px;height:2px;background:currentColor;margin:5px auto;border-radius:2px}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(320px,86vw);background:var(--ivory);z-index:80;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.7,.2,1);padding:84px 28px 28px;box-shadow:-20px 0 60px rgba(0,0,0,.25)}
+.drawer.open{transform:none}
+.drawer a{display:block;padding:14px 4px;border-bottom:1px solid var(--line);font-weight:700;font-size:17px}
+.scrim{position:fixed;inset:0;background:rgba(26,24,22,.45);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.open{opacity:1;pointer-events:auto}
+
+/* ---------- elevator panel ---------- */
+.elev{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:55;display:flex;flex-direction:column;align-items:center;gap:8px;background:var(--ink);padding:12px 9px;border-radius:18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.5);border:1px solid #4a4541}
+.elev .led{font:800 17px/1 "Courier New",monospace;color:#ff8a5c;background:#0d0c0b;border:1px solid #3a342f;border-radius:8px;padding:7px 8px;min-width:46px;text-align:center;letter-spacing:.06em;text-shadow:0 0 8px rgba(255,138,92,.7)}
+.elev button{width:34px;height:34px;border-radius:50%;font-size:11.5px;font-weight:800;color:#d8d2c9;background:var(--ink2);border:1px solid #5a534d;transition:all .2s}
+.elev button:hover{background:#4a4541;color:#fff}
+.elev button.on{background:var(--clay);border-color:var(--clayl);color:#fff;box-shadow:0 0 14px rgba(194,101,58,.8)}
+.elev-fab{display:none}
+@media(max-width:1180px){
+  .elev{display:none;right:14px;bottom:76px;top:auto;transform:none;max-height:60vh;overflow:auto}
+  .elev.show{display:flex}
+  .elev-fab{display:flex;position:fixed;right:14px;bottom:16px;z-index:56;align-items:center;gap:8px;background:var(--ink);color:#ff8a5c;font:800 15px "Courier New",monospace;padding:12px 18px;border-radius:999px;box-shadow:0 12px 30px -8px rgba(0,0,0,.5);border:1px solid #4a4541}
+}
+
+/* ---------- floor sections ---------- */
+section.floor{position:relative;padding:130px 0 120px}
+.sign{display:flex;align-items:flex-end;gap:18px;margin-bottom:46px}
+.sign .no{font-size:clamp(64px,10vw,128px);font-weight:900;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:2px var(--clay);flex:none}
+.sign h2{font-size:clamp(28px,4vw,46px);line-height:1.18;letter-spacing:-.035em;font-weight:900}
+.sign p{color:var(--sub);margin-top:8px;max-width:620px}
+.dark-sec{background:var(--ink);color:#fff}
+.dark-sec .sign p{color:#b9b1a7}
+.dark-sec .sign .no{-webkit-text-stroke-color:var(--clayl)}
+.floorline{position:absolute;left:0;right:0;top:0;height:14px;background:repeating-linear-gradient(90deg,var(--line) 0 28px,transparent 28px 36px)}
+.dark-sec .floorline{background:repeating-linear-gradient(90deg,#3a342f 0 28px,transparent 28px 36px)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- 1F lobby / hero ---------- */
+#lobby{background:var(--ink);color:#fff;min-height:100vh;display:flex;align-items:center;padding:120px 0 0;overflow:hidden;position:relative}
+#lobby::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#2e2926 1px,transparent 1px),linear-gradient(90deg,#2e2926 1px,transparent 1px);background-size:48px 48px;opacity:.55;mask-image:linear-gradient(#000 40%,transparent)}
+.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;width:100%}
+.hero h1{font-size:clamp(36px,5vw,64px);line-height:1.08;letter-spacing:-.05em;font-weight:900;margin:18px 0 22px}
+.hero h1 em{font-style:normal;color:var(--clayl)}
+.hero .lead{color:#cfc8be;font-size:clamp(16px,1.6vw,19px);max-width:540px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 26px}
+.team-chips{display:flex;flex-wrap:wrap;gap:8px}
+.team-chips .chip{background:var(--ink2);border-color:#4a4541;color:#e9e3da}
+.team-chips .chip.me{background:var(--clayd);border-color:var(--clay);color:#fff}
+.skyview{position:relative;height:min(78vh,640px);min-height:480px}
+.bldg{position:absolute;bottom:0;background:#2a2623;border:1.5px solid #4a4541;border-bottom:0;border-radius:6px 6px 0 0;padding:16px 14px 0;display:grid;gap:9px;overflow:visible}
+.bldg.a{left:6%;width:52%;height:92%;grid-template-columns:repeat(6,1fr);padding-bottom:0}
+.bldg.b{right:2%;width:36%;height:62%;grid-template-columns:repeat(4,1fr);background:#312c28}
+.bldg.a::before{content:"APT PICK";position:absolute;top:-1px;left:50%;transform:translate(-50%,-100%);font:800 11px/1 var(--font);letter-spacing:.3em;color:var(--clayl);background:#2a2623;border:1.5px solid #4a4541;border-bottom:0;padding:7px 14px;border-radius:8px 8px 0 0}
+.win{min-height:0;border-radius:3px;background:#1d1a18;border:1px solid #3a342f;transition:background .8s,box-shadow .8s;cursor:default}
+.win.lit{background:linear-gradient(#ffd9a8,#e9a46a);box-shadow:0 0 16px rgba(255,190,120,.55);border-color:#f0b27e}
+.win.pick{background:var(--clay);border-color:var(--clayl);box-shadow:0 0 22px rgba(194,101,58,.9);cursor:pointer;position:relative}
+.win.pick::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:12px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:3px;background:#4a4541}
+.pricetags{position:absolute;right:0;top:4%;display:flex;flex-direction:column;gap:14px;z-index:2}
+.ptag{position:relative;width:230px;padding:14px 18px 14px 36px;color:var(--ink);border-radius:6px 16px 16px 6px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);transform-origin:12px 0;animation:sway 5s ease-in-out infinite}
+.ptag::before{content:"";position:absolute;left:12px;top:50%;width:11px;height:11px;margin-top:-5.5px;border-radius:50%;background:#2a2623;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.ptag small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.7}
+.ptag b{font-size:16px;letter-spacing:-.02em}
+.ptag span{display:block;font-size:12px;opacity:.75}
+.ptag.t1{background:#fff;animation-delay:0s}.ptag.t2{background:var(--clayl);animation-delay:-1.6s;margin-left:-34px}.ptag.t3{background:var(--sage);color:#fff;animation-delay:-3.1s}
+@keyframes sway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.scrollhint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:12px;letter-spacing:.2em;color:#8f877d;text-align:center}
+.scrollhint i{display:block;width:1px;height:26px;background:linear-gradient(#8f877d,transparent);margin:8px auto 0;animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.skyline-svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:60px;opacity:.35;pointer-events:none}
+
+/* ---------- 2F theater ---------- */
+#theater{background:var(--ink);color:#fff;position:relative}
+#theater::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#3a342f 1px,transparent 1.2px);background-size:26px 26px;opacity:.7;pointer-events:none}
+#theater .wrap{position:relative}
+.stage{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:22px;align-items:start}
+.screen{position:relative;background:#0d0c0b;border-radius:var(--r);padding:12px;border:1px solid #4a4541;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+.screen .cap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 6px 12px;font-size:13px;color:#cfc8be}
+.screen .cap b{color:#fff;font-size:15px}
+.player{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.player .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s,transform .6s}
+.player:hover .poster{transform:scale(1.02)}
+.player video{position:absolute;inset:0;width:100%;height:100%;background:#000;opacity:0;transition:opacity .35s}
+.player.playing video{opacity:1}
+.player.playing .poster,.player.playing .pbtn,.player.playing .dur{opacity:0;pointer-events:none}
+.pbtn{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:var(--clay);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(194,101,58,.28),0 16px 40px rgba(0,0,0,.5);transition:transform .25s,opacity .3s}
+.pbtn::after{content:"";border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:7px}
+.player:hover .pbtn{transform:scale(1.08)}
+.dur{position:absolute;right:14px;bottom:14px;background:rgba(13,12,11,.82);padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;transition:opacity .3s}
+.player .ov{position:absolute;inset:0;background:rgba(13,12,11,.8);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:16px}
+.player.ended .ov,.player.failed .ov{display:flex}
+.player.ended video{opacity:.25}
+.ov .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.ov p{font-size:14px;color:#d8d2c9}
+.dir{background:#231f1d;border:1px solid #4a4541;border-radius:var(--r);padding:20px 16px 12px}
+.dir h3{font-size:13px;letter-spacing:.16em;color:var(--clayl);margin:0 8px 12px;font-weight:800}
+.dir ol{list-style:none;display:flex;flex-direction:column}
+.dir li button{width:100%;display:grid;grid-template-columns:54px 1fr;gap:10px;text-align:left;padding:10px 8px;border-radius:12px;border-bottom:1px dashed #3a342f;transition:background .2s}
+.dir li button:hover{background:#2e2926}
+.dir li button .t{font:800 13px "Courier New",monospace;color:#8f877d;padding-top:2px}
+.dir li button b{display:block;font-size:14.5px}
+.dir li button small{color:#9d958b;font-size:12.5px;line-height:1.4;display:block}
+.dir li.cur button{background:var(--clayd)}
+.dir li.cur .t,.dir li.cur small{color:#ffe9dc}
+.row2{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:22px;margin-top:26px;align-items:stretch}
+.segs{background:#231f1d;border:1px solid #4a4541;border-radius:var(--r);padding:22px}
+.segs h3{font-size:18px;margin-bottom:6px}
+.segs p{font-size:13.5px;color:#b9b1a7;margin-bottom:14px}
+.segs ul{list-style:none;display:grid;gap:8px}
+.segs li{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;font-size:14px;padding:9px 12px;border-radius:12px;background:#2a2623;cursor:pointer;border:1px solid transparent}
+.segs li:hover{border-color:var(--clay)}
+.segs li i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--clay);display:grid;place-items:center;font-size:12px;font-weight:800}
+.segs li span{font:700 12px "Courier New",monospace;color:#9d958b}
+.notice{margin-top:16px;font-size:12.5px;color:#9d958b;display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- 3F price ---------- */
+.tags3{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding-top:30px}
+.tag{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px 26px 26px 10px;padding:34px 26px 26px 52px;box-shadow:0 20px 40px -26px rgba(26,24,22,.45);transition:transform .35s}
+.tag:hover{transform:translateY(-6px) rotate(-.6deg)}
+.tag::before{content:"";position:absolute;left:18px;top:30px;width:16px;height:16px;border-radius:50%;background:var(--ivory);border:1.5px solid var(--line);box-shadow:inset 0 2px 4px rgba(0,0,0,.2)}
+.tag::after{content:"";position:absolute;left:25px;top:-30px;width:2px;height:62px;background:#a79d90}
+.tag .k{font-size:12px;letter-spacing:.14em;font-weight:800;color:var(--clay)}
+.tag h3{font-size:26px;margin:6px 0 10px;letter-spacing:-.03em}
+.tag p{color:var(--sub);font-size:14.5px}
+.tag .rule{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px;color:var(--ink2)}
+.tag.t2{background:#fbf1e9}.tag.t3{background:#eef5ef}
+.tag.t3 .k{color:var(--pick)}
+.pricenote{margin-top:34px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* ---------- 4F Life Pick : mailboxes ---------- */
+#lifepick{background:#f1ece4}
+.mailboxes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;background:#d9d1c4;padding:22px;border-radius:26px;border:3px solid #b9ae9d;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 30px 50px -30px rgba(26,24,22,.5)}
+.mb{position:relative;background:#f7f4ee;border:2px solid #8f877d;border-radius:10px;padding:20px 18px 18px;text-align:left;transition:transform .25s,box-shadow .25s;overflow:hidden;width:100%}
+.mb::before{content:"";display:block;height:9px;border-radius:5px;background:#3a342f;margin-bottom:16px;box-shadow:inset 0 2px 3px #000}
+.mb .unit{font:800 13px "Courier New",monospace;letter-spacing:.14em;color:var(--clayd)}
+.mb h3{font-size:19px;letter-spacing:-.03em;margin:4px 0 4px}
+.mb p{font-size:13.5px;color:var(--sub);min-height:44px}
+.mb .f{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mb .f span{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:#e9e3da}
+.mb .go{position:absolute;right:14px;top:30px;font-size:11.5px;font-weight:800;background:var(--clay);color:#fff;padding:4px 10px;border-radius:999px}
+.mb.live{cursor:pointer;border-color:var(--clay);background:#fff}
+.mb.live:hover{transform:translateY(-6px) rotate(-1deg);box-shadow:0 20px 30px -16px rgba(194,101,58,.55)}
+.mb.static{opacity:.82}
+.lp-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:34px;align-items:center;margin-top:46px}
+.lp-grid img{border-radius:var(--r);border:1px solid var(--line);box-shadow:0 30px 60px -30px rgba(26,24,22,.5)}
+.lp-grid h3{font-size:26px;letter-spacing:-.03em;margin-bottom:10px}
+.lp-grid p{color:var(--ink2);margin-bottom:16px}
+.ltags{display:flex;flex-wrap:wrap;gap:8px}
+.ltags .chip{background:var(--pick);border-color:var(--pick);color:#fff}
+
+/* ---------- 5F lab : tape measure ---------- */
+.lab{display:grid;grid-template-columns:repeat(2,1fr);gap:26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px}
+.card h3{font-size:19px;letter-spacing:-.02em;margin-bottom:4px}
+.card .sub{color:var(--sub);font-size:13.5px;margin-bottom:20px}
+.tape{position:relative;height:38px;border-radius:6px;background:#f6d86a;margin:12px 0 4px;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.tape i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#2a2623 0 1px,transparent 1px 10px);opacity:.55;mask-image:linear-gradient(transparent 35%,#000 35%)}
+.tape .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(194,101,58,.9);transition:width 1.4s cubic-bezier(.2,.7,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:#fff;font-weight:800;font-size:14px;z-index:1}
+.tape .fill.old{background:rgba(120,113,108,.92)}
+.tape .fill.good{background:rgba(63,122,79,.94)}
+.tape .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--up);z-index:2}
+.tlabel{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-bottom:10px}
+.bigno{font-size:clamp(54px,8vw,92px);font-weight:900;letter-spacing:-.06em;line-height:1;color:var(--clay)}
+.bar3{display:grid;gap:10px;margin-top:6px}
+.bar3 div{display:grid;grid-template-columns:96px 1fr 50px;gap:10px;align-items:center;font-size:13.5px}
+.bar3 .b{height:22px;border-radius:5px;background:#e6dfd4;position:relative;overflow:hidden}
+.bar3 .b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--clay);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bar3 .b i.g{background:#b9ae9d}
+.bar3 b{font-weight:800;text-align:right}
+.lab .wide{grid-column:1/-1}
+.arrow{text-align:center;color:var(--clay);font-weight:900;font-size:13px;letter-spacing:.2em;margin:6px 0}
+
+/* ---------- 6F security ---------- */
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.gate{position:relative;border-radius:20px 20px 8px 8px;padding:64px 24px 26px;background:#2a2623;border:1px solid #4a4541;overflow:hidden}
+.gate::before{content:"";position:absolute;left:50%;top:0;width:54%;height:46px;transform:translateX(-50%);background:#3a342f;border-radius:0 0 16px 16px;border:1px solid #4a4541;border-top:0}
+.gate .door{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:800 11px "Courier New",monospace;letter-spacing:.16em;color:#ff8a5c;z-index:1}
+.gate h3{font-size:22px}
+.gate .role{font:700 12px "Courier New",monospace;color:var(--clayl);margin-bottom:8px}
+.gate p{color:#cfc8be;font-size:14px}
+.gate.glass{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#2a2623;border-color:var(--clay)}
+.gate.glass .badge{position:absolute;right:14px;top:56px;background:var(--clay);font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px}
+.gate.key{background:#201c1a;border-color:#5a534d}
+.flow{display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;gap:12px;align-items:stretch;margin-top:42px}
+.flow .s{background:#231f1d;border:1px solid #4a4541;border-radius:16px;padding:18px}
+.flow .s b{display:block;font-size:14px;color:var(--clayl);margin-bottom:4px}
+.flow .s span{font-size:13px;color:#cfc8be}
+.flow .s.mid{background:var(--clayd);border-color:var(--clay)}
+.flow .s.mid b,.flow .s.mid span{color:#fff}
+.flow .a{display:grid;place-items:center;color:var(--clay);font-size:22px;font-weight:900}
+.secimg{margin-top:34px;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:24px;align-items:center}
+.secimg img{border-radius:var(--r);border:1px solid #4a4541}
+.secimg p{color:#cfc8be;font-size:14.5px}
+.secimg p b{color:#fff}
+
+/* ---------- 7F gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:dense;gap:16px}
+.frame{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 10px 14px;cursor:pointer;transition:transform .3s,box-shadow .3s;text-align:left}
+.frame:hover{transform:translateY(-4px);box-shadow:0 22px 40px -22px rgba(26,24,22,.55)}
+.frame img{border-radius:9px;aspect-ratio:16/9;object-fit:cover;width:100%}
+.frame b{display:block;margin:10px 4px 0;font-size:14px}
+.frame small{display:block;margin:0 4px;font-size:12px;color:var(--sub)}
+.frame:nth-child(1),.frame:nth-child(6){grid-column:span 2}
+.frame.open{grid-column:1/-1;cursor:zoom-out}
+.frame.open img{aspect-ratio:auto}
+
+/* ---------- 8F blueprint ---------- */
+.section-draw{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:34px;align-items:start}
+.slabs{position:relative;display:grid;gap:0}
+.slab{position:relative;padding:22px 24px;border:2px solid var(--ink);margin-top:-2px;background:#fff}
+.slab:nth-child(1){background:#fbf1e9;border-radius:14px 14px 0 0}
+.slab:nth-child(3){background:#eef5ef;border-radius:0 0 14px 14px}
+.slab .lv{font:800 12px "Courier New",monospace;letter-spacing:.14em;color:var(--clayd)}
+.slab h3{font-size:19px;margin:2px 0 6px}
+.slab p{font-size:13.5px;color:var(--ink2)}
+.slab .dep{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.slab .dep .chip{font-size:11.5px;padding:3px 10px}
+.slab .dep .chip.dash{border-style:dashed;color:var(--sub)}
+.slab::after{content:"";position:absolute;right:-26px;top:50%;width:22px;border-top:2px dashed var(--ink)}
+.why{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.why th{background:var(--ink);color:#fff;text-align:left;padding:11px 14px;font-size:12.5px;letter-spacing:.06em}
+.why td{padding:13px 14px;border-top:1px solid var(--line);vertical-align:top}
+.why td:first-child{font-weight:800;white-space:nowrap}
+.why td small{display:block;color:var(--sub)}
+
+/* ---------- 9F fixes ---------- */
+.fixes{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.fix{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;position:relative;overflow:hidden}
+.fix::before{content:"하자 접수";position:absolute;right:-30px;top:18px;transform:rotate(35deg);background:var(--clay);color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;padding:4px 40px}
+.fix .no{font:800 12px "Courier New",monospace;color:var(--clayd);letter-spacing:.14em}
+.fix h3{font-size:20px;margin:4px 0 14px;letter-spacing:-.02em;padding-right:60px}
+.fix dl{display:grid;grid-template-columns:54px 1fr;gap:8px 12px;font-size:14px}
+.fix dt{font-weight:800;color:var(--sub)}
+.fix dt.res{color:var(--pick)}
+.fix dd.res{font-weight:800;color:var(--pick)}
+
+/* ---------- 10F honest ---------- */
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.chk{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px 28px}
+.chk h3{font-size:19px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.chk ul{list-style:none;display:grid;gap:10px}
+.chk li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px}
+.chk li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;margin-top:2px}
+.chk.done li i{background:var(--pick);color:#fff}
+.chk.todo{background:var(--warns);border-color:#e8cf9d}
+.chk.todo li i{border:2px dashed var(--warn);color:var(--warn)}
+.chk small{color:var(--sub)}
+
+/* ---------- RF roof ---------- */
+#roof{background:var(--ink);color:#fff;padding-bottom:0;overflow:hidden}
+.nameplates{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.plate{background:linear-gradient(145deg,#3a342f,#26221f);border:1.5px solid #6a625a;border-radius:12px;padding:22px 20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.plate .av{width:52px;height:52px;border-radius:50%;background:var(--ivory);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:20px;margin-bottom:14px}
+.plate.me .av{background:var(--clay);color:#fff}
+.plate h3{font-size:20px}
+.plate .r{color:var(--clayl);font-size:13px;font-weight:700;margin:2px 0 8px}
+.plate p{color:#b9b1a7;font-size:13.5px}
+.plate .badge{display:inline-block;margin-top:10px;font-size:11px;font-weight:800;background:var(--clay);padding:3px 10px;border-radius:999px}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:46px}
+.docs a{display:flex;justify-content:space-between;gap:10px;padding:14px 18px;border:1px solid #4a4541;border-radius:14px;background:#231f1d;font-size:14.5px;font-weight:600;transition:border-color .2s,background .2s}
+.docs a:hover{border-color:var(--clay);background:#2e2926}
+.docs a span{color:var(--clayl)}
+.docs h3{grid-column:1/-1;font-size:13px;letter-spacing:.16em;color:var(--clayl);font-weight:800}
+footer{margin-top:80px;border-top:1px solid #3a342f;padding:34px 0 130px;color:#9d958b;font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rooftop{position:relative;height:90px;margin-top:70px}
+.rooftop svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+
+/* ---------- responsive ---------- */
+@media(max-width:1024px){
+  .nav{display:none}.burger{display:block}
+  .hero{grid-template-columns:1fr}
+  .skyview{height:460px;min-height:0;max-width:560px;margin:10px auto 0;width:100%}
+  .stage,.row2,.lp-grid,.section-draw,.secimg{grid-template-columns:1fr}
+  .tags3,.gates,.lab,.fixes,.checks{grid-template-columns:1fr}
+  .tags3{gap:44px}
+  .mailboxes{grid-template-columns:repeat(2,1fr)}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .nameplates{grid-template-columns:repeat(2,1fr)}
+  .docs{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:1fr}.flow .a{transform:rotate(90deg)}
+  .slab::after{display:none}
+}
+@media(max-width:600px){
+  .wrap{padding:0 18px}
+  section.floor{padding:96px 0 84px}
+  .sign{flex-direction:column;align-items:flex-start;gap:10px}
+  .top .btn{display:none}
+  .mailboxes{grid-template-columns:1fr;padding:14px}
+  .gal,.nameplates,.docs{grid-template-columns:1fr}
+  .frame:nth-child(1),.frame:nth-child(6){grid-column:auto}
+  .ptag{width:190px}.ptag.t2{margin-left:-14px}
+  .pbtn{width:64px;height:64px;margin:-32px 0 0 -32px}.pbtn::after{border-left-width:19px;border-top-width:12px;border-bottom-width:12px;margin-left:5px}
+  .bar3 div{grid-template-columns:78px 1fr 44px}
+  .why td:first-child{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top dark" id="top">
+  <div class="wrap in">
+    <a class="logo" href="#lobby" aria-label="aptpick 홈">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#f8f5f0"/><path d="M14 47V29.5L32 16l18 13.5V47H39V36H25v11z" fill="#1a1816"/><circle cx="47" cy="17" r="6" fill="#c2653a"/></svg>
+      <span>aptpick<b>.</b></span>
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="#theater">영상</a><a href="#price">가격표</a><a href="#lifepick">Life Pick</a><a href="#lab">AI 측정</a><a href="#blueprint">구조</a><a href="#roof">팀·문서</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center">
+      <a class="btn primary" href="https://aptpick.netlify.app" target="_blank" rel="noopener">데모 열기 ↗</a>
+      <button class="burger" id="burger" aria-label="메뉴 열기"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="prog" id="prog"></div>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="모바일 메뉴">
+  <a href="#theater">영상 상영관</a><a href="#price">가격표</a><a href="#lifepick">Life Pick</a><a href="#lab">AI 측정실</a><a href="#security">관리실</a><a href="#blueprint">설계도</a><a href="#roof">옥상 · 팀 · 문서</a>
+  <a href="https://aptpick.netlify.app" target="_blank" rel="noopener" style="color:var(--clay)">라이브 데모 ↗</a>
+</aside>
+
+<nav class="elev" id="elev" aria-label="층 이동 엘리베이터"><div class="led" id="led">1F</div></nav>
+<button class="elev-fab" id="fab" aria-label="층 이동 열기"><span id="fabled">1F</span> ▲▼</button>
+
+<main>
+<!-- 1F LOBBY -->
+<section id="lobby" data-floor="1F" data-name="로비">
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <p class="eyebrow" style="color:var(--clayl)">AI Apartment Matching · 공공 실거래 데이터</p>
+        <h1>데이터로 분석하고,<br>AI로 찾는 <em>나에게 맞는</em> 부동산</h1>
+        <p class="lead">같은 숫자도 성격이 다릅니다. 계약된 가격, 등록된 가격, 모델의 추정치를 구분하고 — 내 생활 조건에 맞는 아파트를 근거와 함께 고르는 서비스, <b style="color:#fff">aptpick</b>.</p>
+        <div class="cta">
+          <button class="btn primary" data-play="full" data-t="0">▶ 10분 영상 보기</button>
+          <a class="btn ghost" href="https://aptpick.netlify.app" target="_blank" rel="noopener">라이브 데모 ↗</a>
+          <a class="btn ghost" href="https://github.com/fsclass-n/aptpick" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="team-chips">
+          <span class="chip me">박미금 · 조장 · PM · Frontend</span><span class="chip">김모란 · AI</span><span class="chip">이오리 · 데이터</span><span class="chip">홍기흥 · Backend·Infra</span>
+        </div>
+      </div>
+      <div class="skyview" aria-hidden="false">
+        <div class="bldg a" id="bA" aria-label="aptpick 아파트 입면도 — 불 켜진 창을 누르면 영상으로 이동"></div>
+        <div class="bldg b" id="bB"></div>
+        <div class="pricetags">
+          <div class="ptag t1"><small>REAL TRADE</small><b>실거래가</b><span>계약 완료 가격</span></div>
+          <div class="ptag t2"><small>ASKING</small><b>호가</b><span>등록 매물 가격</span></div>
+          <div class="ptag t3"><small>AI ESTIMATE</small><b>AI 추정가</b><span>범위 · 신뢰도 · 기준일</span></div>
+        </div>
+        <div class="ground"></div>
+      </div>
+    </div>
+  </div>
+  <div class="scrollhint">SCROLL<i></i></div>
+</section>
+
+<!-- 2F THEATER -->
+<section class="floor dark-sec" id="theater" data-floor="2F" data-name="상영관">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">02F</div><div><p class="eyebrow">Model House Theater</p><h2>모델하우스 상영관</h2><p>10분 발표·시연 본편과 3분 하이라이트. 썸네일을 누르면 <b style="color:#fff">그 자리에서</b> 재생되고, 층별 안내를 누르면 해당 장면부터 시작합니다.</p></div></div>
+    <div class="stage reveal">
+      <div class="screen" id="screen-full">
+        <div class="cap"><b>10분 발표·시연 본편</b><span id="curch">PPT 발표</span></div>
+        <div class="player" id="pl-full"></div>
+      </div>
+      <aside class="dir" aria-label="층별 안내 — 챕터"><h3>FLOOR DIRECTORY · 챕터</h3><ol id="chapters"></ol></aside>
+    </div>
+    <div class="row2 reveal">
+      <div class="screen" id="screen-hl">
+        <div class="cap"><b>3분 하이라이트</b><span>Life Pick · 3단 가격 · 권한 차단 · 읽기 전용</span></div>
+        <div class="player" id="pl-highlight"></div>
+      </div>
+      <div class="segs">
+        <h3>하이라이트에 담긴 7개 장면</h3>
+        <p>모두 본편의 실제 구간입니다. 누르면 본편에서 해당 장면 전체를 볼 수 있어요.</p>
+        <ul id="segs"></ul>
+        <div class="notice"><span class="chip warn">가상 샘플 데이터 기준</span><span class="chip">내레이션: 합성 음성(박미금 설정)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3F PRICE -->
+<section class="floor" id="price" data-floor="3F" data-name="가격표">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">03F</div><div><p class="eyebrow">Three Price Tags</p><h2>같은 집, 세 장의 가격표</h2><p>문제는 정보가 없는 것이 아니라 <b>성격이 다른 가격이 한 화면에 섞여 있다</b>는 것. aptpick은 모든 숫자에 이름표를 답니다.</p></div></div>
+    <div class="tags3" id="tags3"></div>
+    <div class="pricenote reveal"><span class="chip">모든 화면에 기준일 · 출처 표시</span><span class="chip">source 컬럼으로 샘플 / 국토교통부 분리</span><span class="chip warn">샘플에는 “가상 샘플 데이터 · 실제 시세 아님”</span></div>
+  </div>
+</section>
+
+<!-- 4F LIFE PICK -->
+<section class="floor" id="lifepick" data-floor="4F" data-name="Life Pick">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">04F</div><div><p class="eyebrow">Life Pick · 우편함</p><h2>어떤 하루를 살고 싶나요?</h2><p>호수마다 다른 생활. 유형을 고르면 예산·교통·학군 조건이 채워지고 추천이 바로 나옵니다. <b>‘아이 키우는 가족’</b> 호수를 눌러 시연 장면을 열어 보세요.</p></div></div>
+    <div class="mailboxes reveal" id="mailboxes"></div>
+    <div class="lp-grid reveal">
+      <img src="docs/video/shots/recommend.png" width="1920" height="1080" loading="lazy" alt="Life Pick 추천 결과 화면 — 아이 키우는 가족">
+      <div>
+        <h3>상승률이 아니라, 내 조건의 순서</h3>
+        <p>예산 · 지역 · 교통 · 학군 · 가격 경쟁력 등 9개 지표를 목적(실거주 / 투자)별 가중치로 합산합니다. 카드마다 <b>추천 이유</b>와 <b>주의 사항</b>이 함께 나옵니다.</p>
+        <div class="ltags"><span class="chip">역세권</span><span class="chip">학세권</span><span class="chip">슬세권</span><span class="chip">가성비</span><span class="chip">시세 안정</span><span class="chip">거래 활발</span></div>
+        <p style="margin-top:12px;font-size:13px;color:var(--sub)">라이프 태그는 구성 점수가 <b>80점 이상</b>일 때만 표시합니다. 근거 없는 태그는 붙이지 않습니다.</p>
+        <button class="btn line" style="margin-top:10px" data-play="full" data-t="232">▶ 본편 03:52 Life Pick 장면</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5F LAB -->
+<section class="floor" id="lab" data-floor="5F" data-name="측정실">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">05F</div><div><p class="eyebrow">Measure Twice</p><h2>측정으로 고친 AI</h2><p>성과를 자랑하는 대신, <b>측정이 문제를 찾아냈고 수치로 고쳤다</b>는 과정을 보여 줍니다. 김모란 님의 평가 스크립트가 찾은 두 가지.</p></div></div>
+    <div class="lab">
+      <div class="card reveal"><h3>이상 거래 탐지 정밀도</h3><p class="sub">층·향 차이의 정상 편차(±10%)까지 이상으로 잡던 문제 → 최소 편차 15% 조건</p>
+        <div class="tlabel"><span>개선 전</span><span>재현율 0.837 유지</span></div><div class="tape"><i></i><div class="fill old" data-w="13">0.130</div></div>
+        <div class="arrow">▼ 최소 편차 15% 조건 추가</div>
+        <div class="tape"><i></i><div class="fill good" data-w="65.5">0.655</div></div><div class="tlabel"><span>개선 후</span><span>라벨 43건 · 거래 3,966건</span></div></div>
+      <div class="card reveal"><h3>80% 예측구간 포함률</h3><p class="sub">분위수 회귀가 구간을 좁게 예측 → holdout 기반 등각 배율 ×1.5 보정</p>
+        <div class="tlabel"><span>보정 전</span><span>목표 80%</span></div><div class="tape"><i></i><div class="fill old" data-w="67.6">67.6%</div><span class="mark" style="left:80%"></span></div>
+        <div class="arrow">▼ 등각 보정 ×1.5</div>
+        <div class="tape"><i></i><div class="fill good" data-w="81.1">81.1%</div><span class="mark" style="left:80%"></span></div><div class="tlabel"><span>보정 후</span><span>※ 같은 holdout으로 보정·측정 → 낙관적</span></div></div>
+      <div class="card reveal"><h3>가격 예측 평균 오차율(MAPE)</h3><p class="sub">시간 기준 holdout(최근 3개월 333건) · HistGradientBoosting</p>
+        <div class="bigno">3.26%</div><p class="sub" style="margin:10px 0 0">R² 0.993 · MAE 4,264만원 · 기준선 4.44% · Ridge 3.87% · RandomForest 3.53%</p></div>
+      <div class="card reveal"><h3>추천 순위 품질 NDCG@10</h3><p class="sub">시뮬레이션 사용자 23명 기반 대리 평가</p>
+        <div class="bar3"><div><span>aptpick</span><span class="b"><i data-w="91.9"></i></span><b>0.735</b></div><div><span>최저가순</span><span class="b"><i class="g" data-w="60"></i></span><b>0.480</b></div><div><span>무작위</span><span class="b"><i class="g" data-w="56.8"></i></span><b>0.454</b></div></div></div>
+      <div class="card wide reveal" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="chip warn">모두 가상 샘플 데이터 기준</span><span style="font-size:14px;color:var(--ink2)">실제 시장 예측 성능이 아닙니다. 인증키 발급 후 실거래 적재 → 재평가가 다음 단계입니다. 미래 시세를 보장하지 않습니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6F SECURITY -->
+<section class="floor dark-sec" id="security" data-floor="6F" data-name="관리실">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">06F</div><div><p class="eyebrow">Access Control</p><h2>출입 통제는 서버가 합니다</h2><p>하나의 로그인, 세 개의 출입문. 화면 버튼을 비활성화하는 것은 편의일 뿐 — <b style="color:#fff">최종 방어선은 백엔드 미들웨어</b>입니다.</p></div></div>
+    <div class="gates reveal">
+      <div class="gate"><span class="door">LOBBY</span><div class="role">role = user</div><h3>일반 사용자</h3><p>검색 · 추천 · 관심 매물 · 가격 알림. 이메일 / Google · Naver · Kakao OAuth.</p></div>
+      <div class="gate glass"><span class="door">MANAGEMENT OFFICE</span><span class="badge">READ ONLY</span><div class="role">role = test_admin</div><h3>테스트 관리자</h3><p>관리자 화면 전체 조회. 쓰기 버튼 비활성, 개인정보 마스킹, 쓰기 요청은 <b style="color:#fff">403 READ_ONLY</b>.</p></div>
+      <div class="gate key"><span class="door">MACHINE ROOM</span><div class="role">role = admin</div><h3>실제 관리자</h3><p>전체 CRUD · 수집 · 모델 재학습. 관리자 보안 키(상수 시간 비교)로 진입, 감사 로그 기록.</p></div>
+    </div>
+    <div class="flow reveal">
+      <div class="s"><b>① 프런트</b><span>쓰기 버튼 비활성 · “읽기 전용입니다” 안내</span></div><div class="a">→</div>
+      <div class="s mid"><b>② 미들웨어 (최종 방어선)</b><span>role=test_admin 의 POST·PUT·PATCH·DELETE → 403 READ_ONLY</span></div><div class="a">→</div>
+      <div class="s"><b>③ 의존성</b><span>require_admin_write · role == admin 만 허용</span></div>
+    </div>
+    <div class="secimg reveal">
+      <img src="docs/video/shots/admin-users.png" width="1920" height="1080" loading="lazy" alt="관리자 회원 관리 — 이메일 마스킹과 비활성 권한 선택">
+      <p><b>회원 관리 화면.</b> 테스트 관리자로 들어오면 이메일·이름이 <b>마스킹</b>되고 권한 선택이 <b>비활성</b>입니다. 화면을 우회해 요청을 보내도 서버가 막고, 이 동작은 자동 테스트(<code style="color:var(--clayl)">test_test_admin_read_only</code>)로 매번 검증합니다. 데모에서는 로그인 화면의 <b>‘테스트 관리자’</b> 버튼으로 체험할 수 있어요.<br><br><button class="btn primary" data-play="full" data-t="396">▶ 본편 06:36 테스트 관리자 장면</button></p>
+    </div>
+  </div>
+</section>
+
+<!-- 7F GALLERY -->
+<section class="floor" id="gallery" data-floor="7F" data-name="전시실">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">07F</div><div><p class="eyebrow">Gallery</p><h2>전시실 — 실제 화면</h2><p>모두 Netlify 데모에서 캡처한 실제 화면입니다. 카드를 누르면 그 자리에서 커집니다.</p></div></div>
+    <div class="gal reveal" id="gal"></div>
+  </div>
+</section>
+
+<!-- 8F BLUEPRINT -->
+<section class="floor" id="blueprint" data-floor="8F" data-name="설계도" style="background:#f1ece4">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">08F</div><div><p class="eyebrow">Section Drawing</p><h2>단면도로 보는 구조</h2><p>화면 · 서버 · 데이터가 층층이 나뉘고, 배포는 목적별로 갈립니다.</p></div></div>
+    <div class="section-draw">
+      <div class="slabs reveal">
+        <div class="slab"><div class="lv">ROOF · 화면</div><h3>React 19 · Vite 8 · Tailwind v4</h3><p>TanStack Query · Recharts · Leaflet(OSM, 키 설정 시 Kakao).</p><div class="dep"><span class="chip">Netlify 데모 (Mock)</span><span class="chip">Render Static (운영)</span><span class="chip dash">AWS EC2 · 구성 예정</span></div></div>
+        <div class="slab"><div class="lv">MIDDLE · 서버</div><h3>FastAPI · 76 endpoints</h3><p>JWT 역할 클레임 · Rate Limit · CORS · WebSocket · Swagger. Render Docker로 배포.</p><div class="dep"><span class="chip">SQLAlchemy 2.0</span><span class="chip">Pydantic</span><span class="chip">미들웨어 403</span></div></div>
+        <div class="slab"><div class="lv">BASEMENT · 데이터 · AI</div><h3>TiDB Cloud · 24 tables</h3><p>국토교통부 수집기(구현·모킹 테스트 완료) · HistGradientBoosting · 추천 · 이상치 · Gemini 리포트(미연동 시 규칙 기반).</p><div class="dep"><span class="chip">SQLite 자동 대체</span><span class="chip">source=sample | molit</span></div></div>
+      </div>
+      <div class="reveal">
+        <table class="why"><thead><tr><th>영역</th><th>선택 · 이유</th></tr></thead><tbody>
+          <tr><td>백엔드</td><td>FastAPI<small>ML 코드와 같은 Python · 타입 검증 · Swagger 자동 문서</small></td></tr>
+          <tr><td>DB</td><td>TiDB Cloud<small>무료 서버리스 · MySQL 호환 · 로컬 SQLite와 같은 코드</small></td></tr>
+          <tr><td>ML</td><td>HistGradientBoosting<small>추가 의존성 없이 결측 처리 · Render 무료 메모리에 적합</small></td></tr>
+          <tr><td>지도</td><td>Leaflet + OSM<small>키 없이 시연 가능 · 엔진 추상화로 Kakao 교체</small></td></tr>
+          <tr><td>배포</td><td>Git 연동 Auto-Deploy<small>Deploy Hook 0개 · Render checksPass · 경로별 배포</small></td></tr>
+        </tbody></table>
+        <p style="margin-top:14px;font-size:13px;color:var(--sub)">검증: 백엔드 pytest 19 · AI pytest 4 · 프런트 2모드 빌드 · GitHub Actions 3종 통과</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9F FIXES -->
+<section class="floor" id="fixes" data-floor="9F" data-name="하자보수">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">09F</div><div><p class="eyebrow">Defect Repair Log</p><h2>하자 접수 → 보수 → 준공 확인</h2><p>문제를 숨기지 않고, 원인부터 찾아 수치와 테스트로 막았습니다.</p></div></div>
+    <div class="fixes" id="fixes-list"></div>
+  </div>
+</section>
+
+<!-- 10F HONEST -->
+<section class="floor" id="honest" data-floor="10F" data-name="준공검사" style="background:#f1ece4">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">10F</div><div><p class="eyebrow">Completion Inspection</p><h2>준공 검사 체크리스트</h2><p>무엇이 실제로 동작하고, 무엇이 아직 공사 중인지 숨기지 않습니다. 면접관의 꼬리질문에 먼저 답하는 표입니다.</p></div></div>
+    <div class="checks">
+      <div class="chk done reveal"><h3><span class="chip clay">준공</span> 실제로 동작</h3><ul id="done"></ul></div>
+      <div class="chk todo reveal"><h3><span class="chip warn">공사 예정</span> 샘플 · 연동 전</h3><ul id="todo"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- RF ROOF -->
+<section class="floor" id="roof" data-floor="RF" data-name="옥상">
+  <div class="floorline"></div>
+  <div class="wrap">
+    <div class="sign reveal"><div class="no">RF</div><div><p class="eyebrow">Rooftop · Team</p><h2>입주민 — 만든 사람들</h2><p>4명이 한 동을 지었습니다. 발표 · 내레이션은 박미금.</p></div></div>
+    <div class="nameplates reveal" id="team"></div>
+    <div class="docs reveal" id="docs"></div>
+    <div class="rooftop" aria-hidden="true"><svg viewBox="0 0 1200 90" preserveAspectRatio="none" fill="none" stroke="#4a4541" stroke-width="1.5"><path d="M0 89V60h60V40h50v50h40V25h70v64h50V50h60v39h40V30h80v59h50V55h60v34h50V20h90v69h40V45h50v44h60V35h70v54h40V58h50v31h60V28h50v61h40V50h60v39h30"/></svg></div>
+  </div>
+  <footer>
+    <div class="wrap">
+      <span>© 2026 aptpick 팀 · 화면·수치는 가상 샘플 데이터 기준 · 데이터 출처 기준: 국토교통부 실거래가 공개시스템(수집 예정)</span>
+      <span>영상 내레이션은 합성 음성입니다 · 단지 사진은 ‘참고 이미지’</span>
+    </div>
+  </footer>
+</section>
+</main>
+
+<script>
+/* ============ 데이터 — 영상·이미지·문서는 여기서 교체 ============ */
+const VIDEOS = {
+  full: {
+    title: '10분 발표·시연 본편', src: 'docs/video/aptpick_final.mp4', poster: 'docs/video/video-thumbnail.png', duration: '10:00',
+    sub: 'PPT 발표 → Netlify 데모 시연 → 클로징',
+    chapters: [
+      { t: 0,   label: 'PPT 발표',          note: '문제 정의 · 아키텍처 · AI · 권한 (1~14장)' },
+      { t: 180, label: '데모 시작',         note: '가상 샘플 데이터 배너' },
+      { t: 232, label: 'Life Pick',         note: '아이 키우는 가족 → 추천 근거' },
+      { t: 295, label: '3단 가격 · AI 예측', note: '실거래 · 호가 · AI 추정가' },
+      { t: 386, label: '권한 차단',         note: '/admin → 홈으로 되돌아감' },
+      { t: 396, label: '테스트 관리자',      note: '읽기 전용 · 마스킹 · 403' },
+      { t: 515, label: '실제 서버 · 테스트', note: 'Swagger · 자동 테스트' },
+      { t: 540, label: '회고 · Q&A',        note: '한계와 다음 단계' },
+    ],
+  },
+  highlight: {
+    title: '3분 하이라이트', src: 'docs/video/aptpick_highlight_3min.mp4', poster: 'docs/video/highlight-thumbnail.png', duration: '3:00',
+    sub: 'Life Pick · 3단 가격 · 권한 차단 · 읽기 전용 관리자',
+  },
+};
+const HL_SEGS = [
+  { n: 1, label: '표지 · 인사', t: 0, len: '0:12' },
+  { n: 2, label: 'Life Pick 추천과 근거', t: 232, len: '1:03' },
+  { n: 3, label: '단지 상세 · 실거래 / 호가 / AI 추정가', t: 295, len: '0:35' },
+  { n: 4, label: '일반 회원 /admin → 홈 복귀', t: 386, len: '0:10' },
+  { n: 5, label: '테스트 관리자 · 읽기 전용 안내', t: 419, len: '0:16' },
+  { n: 6, label: '회원 마스킹 · 서버 403', t: 475, len: '0:25' },
+  { n: 7, label: '마무리 인사', t: 575, len: '0:19' },
+];
+const PRICES = [
+  { k: 'REAL TRADE', h: '실거래가', cls: '', p: '실제로 계약된 가격. 국토교통부 신고 기준이며 해제 거래는 통계에서 제외합니다.', rule: '출처 · 계약일 · 기준일 표시 / 호가와 다른 테이블에 저장' },
+  { k: 'ASKING PRICE', h: '호가', cls: 't2', p: '중개업체·판매자가 등록한 희망 가격. 거래가 성사된 가격이 아닙니다.', rule: '‘호가’ 라벨 고정 / 실거래와 한 표에 섞지 않음' },
+  { k: 'AI ESTIMATE', h: 'AI 추정가', cls: 't3', p: '모델의 통계적 추정치. 추정 범위와 신뢰도, 기준일·모델 버전·한계를 함께 보여 줍니다.', rule: '직전 3개월 시세만 사용(누수 차단) · 미래 시세 보장 아님' },
+];
+const PERSONAS = [
+  { unit: '101호', name: '신혼부부', tag: '출퇴근은 가볍게, 첫 집은 합리적으로', f: ['교통', '가성비', '생활편의'] },
+  { unit: '102호', name: '아이 키우는 가족', tag: '학교와 공원이 가까운 넉넉한 집', f: ['학군', '넓은 평형', '생활편의'], live: true },
+  { unit: '201호', name: '1인 직장인', tag: '역세권 전세로 시작하는 나만의 공간', f: ['역세권', '전세', '소형'] },
+  { unit: '202호', name: '반려동물과 함께', tag: '산책로와 생활 인프라가 가까운 동네', f: ['공원·인프라', '중형', '저층'] },
+  { unit: '301호', name: '여유로운 시니어', tag: '병원·마트가 가까운 조용하고 안정된 단지', f: ['의료·편의', '안정성', '중소형'] },
+  { unit: '302호', name: '가치 투자자', tag: '적정가 대비 저평가 · 거래 활발 단지', f: ['가격 경쟁력', '거래량', '안정성'] },
+];
+const SHOTS = [
+  ['home', '메인 · 검색', '데이터 기준일·가상 샘플 배지가 항상 보입니다'],
+  ['recommend', 'Life Pick 추천', '점수 · 추천 이유 · 주의 사항'],
+  ['detail', '단지 상세', '실거래 · 호가 · AI 추정가 3단 구분'],
+  ['predict', 'AI 가격 예측', '범위 · 신뢰도 · 모델 버전 · 한계'],
+  ['market', '시장 분석', '변동률 · 전세가율 · 히트맵'],
+  ['admin', '관리자 대시보드', '읽기 전용 안내 · 데이터 품질 · 모델'],
+  ['admin-users', '회원 관리', '이메일 마스킹 · 권한 변경 비활성'],
+  ['report', 'AI 리포트', '본문 수치를 근거 통계와 자동 대조'],
+];
+const FIXES = [
+  { t: '이상 거래 탐지 정밀도 13%', c: '층·향 차이로 생기는 정상 편차(±10%)까지 이상으로 탐지', f: '최소 편차 15% 조건 추가', r: '정밀도 0.130 → 0.655 (재현율 0.837)' },
+  { t: '80% 구간이 실제로는 67.6%', c: '분위수 회귀가 구간을 지나치게 좁게 예측', f: 'holdout 기반 분할 등각 배율 ×1.5 보정', r: '포함률 81.1% (보정·측정 분리는 후속 과제)' },
+  { t: 'Render checksPass 배포 교착', c: 'push 워크플로가 배포 완료를 기다리면 Render도 그 체크를 기다림', f: '검증 잡과 health 잡(주기·수동) 분리, 규칙 문서화', r: '배포 정상 동작 · 상태 확인은 별도 잡' },
+  { t: 'Render 무료 플랜 기동 무응답', c: '시드·통계·학습을 마친 뒤에야 포트를 열고, 루트 Dockerfile 부재', f: '적재·학습을 백그라운드로 분리 + 루트 Dockerfile 추가', r: '운영 API tidb/mysql 연결 · data_ready 확인' },
+];
+const DONE = ['검색 · 지도 · 시장 분석 · AI 적정가 · 추천(Life Pick) · 관심 · 가격 알림 · 리포트', '관리자 7화면 · 테스트 관리자 읽기 전용(서버 403) · 개인정보 마스킹', '국토교통부 수집기: 검증·중복 제거·해제 처리·이력 (모킹 테스트 통과)', '운영 API ↔ TiDB 연결 확인 · GitHub Actions 3종 통과', '백엔드 pytest 19 · AI pytest 4 · 프런트 2모드 빌드'];
+const TODO = ['실거래·매물·인프라 데이터는 현재 <b>가상 샘플</b>(source=sample) — 인증키 발급 후 적재 · 샘플 삭제 · 재평가', 'Gemini 리포트: 키 설정 전엔 <b>규칙 기반</b> 8섹션으로 대체', 'OAuth 3종: 코드 구현, 클라이언트 등록 · Redirect URI 설정 필요', 'AWS EC2: 스크립트·워크플로 준비, <b>서버·Secrets 미구성</b>', '추천 평가는 시뮬레이션 사용자 23명 기반 <b>대리 평가</b> · XGBoost 등 비교는 미실행'];
+const TEAM = [
+  { n: '박미금', r: '조장 · PM · Frontend · UI/UX', d: '디자인 시스템 · 지도·차트 UI · 통합 · 최종 검수', me: true },
+  { n: '김모란', r: 'AI 모델링', d: '가격 예측 · 추천 알고리즘 · 이상치 · 성능 평가' },
+  { n: '이오리', r: '데이터 수집·분석', d: '지표 정의 · Gemini 리포트 · 산출물 · 발표자료' },
+  { n: '홍기흥', r: 'Backend · Infra', d: 'FastAPI · TiDB · 인증·보안 · Docker · CI/CD' },
+];
+const GH = 'https://github.com/fsclass-n/aptpick/blob/main/';
+const DOCS = [
+  ['발표자료 (PPTX)', 'docs/프로젝트_발표자료.pptx', true],
+  ['요구사항 정의서', GH + 'docs/산출물/요구사항_정의서.md'], ['화면 설계서', GH + 'docs/산출물/화면_설계서.md'],
+  ['시스템 아키텍처 설계서', GH + 'docs/산출물/시스템_아키텍처_설계서.md'], ['데이터베이스 설계서', GH + 'docs/산출물/데이터베이스_설계서.md'],
+  ['AI 모델 설계서·성능 평가서', GH + 'docs/산출물/AI_모델_설계서_및_성능_평가서.md'], ['데이터 수집·분석 보고서', GH + 'docs/산출물/데이터_수집_및_분석_보고서.md'],
+  ['API 명세서', GH + 'docs/산출물/API_명세서.md'], ['API 문서 (Swagger)', 'https://aptpick-api.onrender.com/docs'],
+  ['라이브 데모', 'https://aptpick.netlify.app'], ['운영 서비스', 'https://aptpick.onrender.com'], ['GitHub 저장소', 'https://github.com/fsclass-n/aptpick'],
+];
+
+/* ============ 유틸 ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ 렌더링 ============ */
+$('#tags3').innerHTML = PRICES.map((p) => `<article class="tag ${p.cls} reveal"><div class="k">${p.k}</div><h3>${p.h}</h3><p>${p.p}</p><div class="rule">${p.rule}</div></article>`).join('');
+$('#mailboxes').innerHTML = PERSONAS.map((p) => p.live
+  ? `<button class="mb live" data-play="full" data-t="232" aria-label="${p.name} — 본편 Life Pick 장면 재생"><span class="go">▶ 영상 시연</span><div class="unit">${p.unit}</div><h3>${p.name}</h3><p>${p.tag}</p><div class="f">${p.f.map((x) => `<span>${x}</span>`).join('')}</div></button>`
+  : `<div class="mb static"><div class="unit">${p.unit}</div><h3>${p.name}</h3><p>${p.tag}</p><div class="f">${p.f.map((x) => `<span>${x}</span>`).join('')}</div></div>`).join('');
+$('#gal').innerHTML = SHOTS.map(([id, t, d]) => `<button class="frame" aria-label="${t} 확대"><img src="docs/video/shots/${id}.png" width="1920" height="1080" loading="lazy" alt="${t} 화면"><b>${t}</b><small>${d} · Netlify 데모 · 가상 샘플 데이터</small></button>`).join('');
+$('#fixes-list').innerHTML = FIXES.map((x, i) => `<article class="fix reveal"><div class="no">NO. ${String(i + 1).padStart(2, '0')}</div><h3>${x.t}</h3><dl><dt>원인</dt><dd>${x.c}</dd><dt>보수</dt><dd>${x.f}</dd><dt class="res">확인</dt><dd class="res">${x.r}</dd></dl></article>`).join('');
+$('#done').innerHTML = DONE.map((x) => `<li><i>✓</i><span>${x}</span></li>`).join('');
+$('#todo').innerHTML = TODO.map((x) => `<li><i>○</i><span>${x}</span></li>`).join('');
+$('#team').innerHTML = TEAM.map((m) => `<article class="plate ${m.me ? 'me' : ''}"><div class="av">${m.n[0]}</div><h3>${m.n}</h3><div class="r">${m.r}</div><p>${m.d}</p>${m.me ? '<span class="badge">발표 · 내레이션</span>' : ''}</article>`).join('');
+$('#docs').innerHTML = '<h3>DOCUMENTS · LINKS</h3>' + DOCS.map(([n, u, dl]) => { const ext = /^https?:/.test(u); return `<a href="${ext ? u : encodeURI(u)}" ${ext ? 'target="_blank" rel="noopener"' : (dl ? 'download' : '')}>${n}<span>${ext ? '↗' : '↓'}</span></a>`; }).join('');
+$('#segs').innerHTML = HL_SEGS.map((s) => `<li data-play="full" data-t="${s.t}" role="button" tabindex="0"><i>${s.n}</i><b style="font-weight:600">${s.label}</b><span>${s.len} · 본편 ${mmss(s.t)}</span></li>`).join('');
+$('#chapters').innerHTML = VIDEOS.full.chapters.map((c, i) => `<li data-i="${i}"><button data-play="full" data-t="${c.t}"><span class="t">${mmss(c.t)}</span><span><b>${c.label}</b><small>${c.note}</small></span></button></li>`).join('');
+
+/* ============ 건물 입면 (창문) ============ */
+function building(el, cols, rows, seed) {
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const picks = new Set(); while (picks.size < 2) picks.add(Math.floor(rnd() * cols * rows * 0.6));
+  el.style.gridTemplateRows = `repeat(${rows},1fr)`; el.innerHTML = Array.from({ length: cols * rows }, (_, i) => `<div class="win ${picks.has(i) ? 'pick' : rnd() > 0.62 ? 'lit' : ''}" ${picks.has(i) ? 'role="button" tabindex="0" aria-label="영상 상영관으로 이동"' : ''}></div>`).join('');
+}
+building($('#bA'), 6, 10, 7); building($('#bB'), 4, 6, 29);
+$$('.win.pick').forEach((w) => { const go = () => $('#theater').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); w.addEventListener('click', go); w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+if (!reduce) setInterval(() => { const w = $$('.win:not(.pick)'); const x = w[Math.floor(Math.random() * w.length)]; x && x.classList.toggle('lit'); }, 700);
+
+/* ============ 영상 플레이어 (썸네일 → 같은 자리 재생) ============ */
+const players = {};
+function makePlayer(id) {
+  const cfg = VIDEOS[id]; const box = $('#pl-' + id);
+  box.innerHTML = `<img class="poster" src="${cfg.poster}" alt="${cfg.title} 썸네일" width="1920" height="1080"><button class="pbtn" aria-label="${cfg.title} 재생"></button><span class="dur">${cfg.duration}</span>
+  <div class="ov"><p class="msg"></p><div class="row"><button class="btn primary" data-act="replay">↻ 다시 보기</button><button class="btn ghost" data-act="thumb">썸네일로</button></div></div>`;
+  const st = { box, cfg, video: null };
+  players[id] = st;
+  const ensure = () => {
+    if (st.video) return st.video;
+    const v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.poster = cfg.poster; v.setAttribute('playsinline', ''); v.tabIndex = 0;
+    v.innerHTML = `<source src="${cfg.src}" type="video/mp4">`;
+    v.addEventListener('ended', () => { box.classList.add('ended'); $('.msg', box).textContent = '재생이 끝났습니다.'; });
+    v.addEventListener('play', () => { box.classList.remove('ended', 'failed'); Object.entries(players).forEach(([k, p]) => { if (k !== id && p.video) p.video.pause(); }); });
+    v.addEventListener('error', () => { box.classList.add('failed'); box.classList.remove('playing'); $('.msg', box).innerHTML = `영상을 불러오지 못했습니다. <a style="text-decoration:underline" href="${cfg.src}" download>직접 내려받기</a>`; });
+    if (id === 'full') v.addEventListener('timeupdate', markChapter);
+    box.insertBefore(v, $('.ov', box));
+    st.video = v; return v;
+  };
+  const start = (t) => {
+    const v = ensure(); box.classList.add('playing'); box.classList.remove('ended', 'failed');
+    const go = () => { if (typeof t === 'number') v.currentTime = t; const p = v.play(); p && p.catch(() => {}); v.focus({ preventScroll: true }); };
+    if (v.readyState >= 1) go(); else v.addEventListener('loadedmetadata', go, { once: true });
+  };
+  st.start = start;
+  $('.pbtn', box).addEventListener('click', () => start());
+  $('.poster', box).addEventListener('click', () => start());
+  box.addEventListener('click', (e) => {
+    const a = e.target.dataset && e.target.dataset.act;
+    if (a === 'replay') start(0);
+    if (a === 'thumb') { st.video.pause(); box.classList.remove('playing', 'ended'); }
+  });
+  box.addEventListener('keydown', (e) => {
+    const v = st.video; if (!v || e.target.tagName === 'BUTTON') return;
+    if (e.key === 'm') v.muted = !v.muted;
+    else if (e.key === 'f') (document.fullscreenElement ? document.exitFullscreen() : v.requestFullscreen && v.requestFullscreen());
+    else if (e.key === 'ArrowRight') v.currentTime += 5;
+    else if (e.key === 'ArrowLeft') v.currentTime -= 5;
+    else return;
+    e.preventDefault();
+  });
+}
+function markChapter() {
+  const v = players.full.video; if (!v) return;
+  const ch = VIDEOS.full.chapters; let cur = 0; ch.forEach((c, i) => { if (v.currentTime >= c.t) cur = i; });
+  $$('#chapters li').forEach((li, i) => li.classList.toggle('cur', i === cur));
+  $('#curch').textContent = ch[cur].label;
+}
+Object.keys(VIDEOS).forEach(makePlayer);
+function playAt(id, t) {
+  const st = players[id]; const target = $('#screen-' + (id === 'full' ? 'full' : 'hl'));
+  const inView = (() => { const r = target.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })();
+  if (!inView) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  setTimeout(() => st.start(t), inView ? 0 : (reduce ? 0 : 450));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-play]'); if (b) playAt(b.dataset.play, Number(b.dataset.t || 0)); });
+document.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('li[data-play]')) { e.preventDefault(); e.target.click(); } });
+
+/* ============ 갤러리: 같은 자리에서 확대 ============ */
+$$('.frame').forEach((f) => f.addEventListener('click', () => { const open = f.classList.contains('open'); $$('.frame.open').forEach((x) => x.classList.remove('open')); if (!open) { f.classList.add('open'); setTimeout(() => f.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }), 60); } }));
+
+/* ============ 엘리베이터 · 스크롤 ============ */
+const floors = $$('section[data-floor]');
+const elev = $('#elev');
+floors.forEach((s) => { const b = document.createElement('button'); b.textContent = s.dataset.floor; b.title = s.dataset.name; b.setAttribute('aria-label', `${s.dataset.floor} ${s.dataset.name}으로 이동`); b.dataset.id = s.id; b.addEventListener('click', () => { s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); elev.classList.remove('show'); }); elev.appendChild(b); });
+$('#fab').addEventListener('click', () => elev.classList.toggle('show'));
+const setFloor = (s) => { $('#led').textContent = s.dataset.floor; $('#fabled').textContent = s.dataset.floor; $$('.elev button').forEach((b) => b.classList.toggle('on', b.dataset.id === s.id)); $('#top').classList.toggle('dark', s.id === 'lobby'); };
+floors.forEach((s) => new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setFloor(e.target)), { rootMargin: '-45% 0px -50% 0px' }).observe(s));
+setFloor(floors[0]);
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); $$('[data-w]', e.target).forEach((n) => { n.style.width = n.dataset.w + '%'; }); io.unobserve(e.target); } }), { threshold: .15 });
+$$('.reveal').forEach((n) => io.observe(n));
+const topbar = $('#top'), prog = $('#prog');
+const onScroll = () => { const h = document.documentElement; topbar.classList.toggle('solid', scrollY > 40); prog.style.width = (scrollY / (h.scrollHeight - innerHeight) * 100) + '%'; };
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+const drawer = $('#drawer'), scrim = $('#scrim');
+const tog = (o) => { drawer.classList.toggle('open', o); scrim.classList.toggle('open', o); };
+$('#burger').addEventListener('click', () => tog(true)); scrim.addEventListener('click', () => tog(false)); $$('#drawer a').forEach((a) => a.addEventListener('click', () => tog(false)));
+</script>
+</body>
+</html>
