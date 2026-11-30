@@ -6,6 +6,7 @@
 - 모든 텍스트 프레임: 마진 0 · word_wrap · auto_size NONE, 단락 간격은 space_after 로 제어
 - 높이 추정(est_height)으로 넘침 가능성을 생성 시 경고
 """
+from io import BytesIO
 from pathlib import Path
 
 from lxml import etree
@@ -16,8 +17,11 @@ from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
+from PIL import Image
+import segno
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "프로젝트_발표자료.pptx"
+ASSETS = Path(__file__).resolve().parents[1] / "docs" / "deck_assets"
 FONT = "Malgun Gothic"
 TOTAL = 16
 
@@ -195,6 +199,27 @@ def placeholder(s, x, y, w, h, caption, dark=False):
     text(s, x, y, w, h, P(caption, align=PP_ALIGN.CENTER), size=11.5, color="B9B1A7" if dark else SUB, anchor=MSO_ANCHOR.MIDDLE, check=False, after=0)
 
 
+def picture(s, x, y, w, h, name, focus=0.0):
+    """docs/deck_assets 캡처를 (w x h) 비율로 잘라 넣는다. focus: 세로 자르기 기준(0=위, 1=아래)"""
+    im = Image.open(ASSETS / name).convert("RGB")
+    iw, ih = im.size
+    if iw / ih > w / h:
+        nw = int(ih * w / h); l = (iw - nw) // 2; im = im.crop((l, 0, l + nw, ih))
+    else:
+        nh = int(iw * h / w); t = int((ih - nh) * focus); im = im.crop((0, t, iw, t + nh))
+    buf = BytesIO(); im.save(buf, "JPEG", quality=90); buf.seek(0)
+    pic = s.shapes.add_picture(buf, Inches(x), Inches(y), Inches(w), Inches(h))
+    pic.line.color.rgb = rgb(LINE); pic.line.width = Pt(1)
+
+
+def qr(s, x, y, size, url):
+    """흰 타일 위에 URL QR 코드를 넣는다 (어두운 배경에서도 인식되도록 여백 포함)"""
+    rect(s, x, y, size, size, fill="FFFFFF", line=None, shape=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+    buf = BytesIO(); segno.make(url, error="m").save(buf, kind="png", scale=12, border=0, dark="#1A1816"); buf.seek(0)
+    pad = size * 0.09
+    s.shapes.add_picture(buf, Inches(x + pad), Inches(y + pad), Inches(size - 2 * pad), Inches(size - 2 * pad))
+
+
 def blueprint_grid(s):
     for i in range(0, 28):
         c = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(i * 0.5), 0, Inches(i * 0.5), Inches(7.5))
@@ -265,8 +290,8 @@ def s01(prs):
         text(s, x + 0.2, 5.5, 2.4, 0.5, role, size=11.5, color="F1E7DE" if me else "D8D2C9", line=1.15)
         x += 2.977
     text(s, 0.8, 6.3, 9.3, 0.5, "aptpick.netlify.app · aptpick.onrender.com · aptpick-api.onrender.com/docs\ngithub.com/fsclass-n/aptpick", size=11, color="B9B1A7", line=1.2, after=0)
-    placeholder(s, 10.2, 0.8, 2.33, 2.33, "QR 자리\ngithub.com/fsclass-n/aptpick", dark=True)
-    text(s, 10.2, 3.25, 2.33, 0.5, "GitHub 저장소 · 라이브 데모", size=11, color="B9B1A7", align=PP_ALIGN.CENTER, check=False)
+    qr(s, 10.2, 0.8, 2.33, "https://fsclass-n.github.io/aptpick/")
+    text(s, 10.2, 3.25, 2.33, 0.5, "포트폴리오 · 영상 · 온라인 발표", size=11, color="B9B1A7", align=PP_ALIGN.CENTER, check=False)
     footer(s, 1, dark=True)
     notes(s, """
 안녕하세요, 발표를 맡은 박미금입니다. 저희 4명은 공공 부동산 데이터와 AI를 결합한 아파트 분석·추천 플랫폼 aptpick을 만들었어요.
@@ -481,8 +506,8 @@ def s08(prs):
 def s09(prs):
     s = new_slide(prs)
     header(s, 9, "FEATURE ① MARKET & MAP", "시장을 읽고, 지도로 확인하다", "이오리 님의 지표 정의 + 홍기흥 님의 API + 제가 구현한 시각화")
-    placeholder(s, CX, TOP, 5.75, 2.55, "캡처: /market\n(시장 분석 · 히트맵)")
-    placeholder(s, 6.78, TOP, 5.75, 2.55, "캡처: /map\n(가격 마커 · 인프라 레이어)")
+    picture(s, CX, TOP, 5.75, 2.55, "capture_market.jpg")
+    picture(s, 6.78, TOP, 5.75, 2.55, "capture_map.jpg")
     card(s, CX, 4.65, 5.75, 1.9)
     bullets(s, CX + 0.2, 4.78, 5.35, 1.7, [("㎡당가 3개월 이동평균", "전월·전분기·전년 대비 변동률로 소표본 노이즈 완화"), ("전세가율 · 변동성", "면적 보정 전세가율, 거래량-가격 상관"), ("히트맵", "상승 레드 · 하락 블루")], tsize=12.5, bsize=11, gap=5)
     card(s, 6.78, 4.65, 5.75, 1.9)
@@ -491,7 +516,7 @@ def s09(prs):
     notes(s, """
 왼쪽은 시장 분석 화면이에요. 이오리 님이 지표를 정의했는데, 제곱미터당 가격의 3개월 이동평균으로 전월, 전분기, 전년 대비 변동률을 계산해요. 거래가 적은 달의 평균이 널뛰는 노이즈를 줄이려는 선택이에요. 전세가율은 전세와 매매의 제곱미터당 가격으로 면적 차이를 보정했고, 변동성과 거래량 상관도 같이 보여줘요. 지역과 월 단위 히트맵은 상승이 빨강, 하락이 파랑이에요.
 오른쪽은 지도 탐색이에요. 지도를 움직이면 그 영역의 단지를 다시 조회하고, 멀리서는 지역 클러스터, 확대하면 단지별 가격 마커가 나와요. 지하철, 학교, 병원 같은 인프라 레이어를 켤 수 있고 목록과 지도가 동기화돼요. 모바일에서는 지도와 목록을 전환해요.
-이 화면의 숫자도 전부 샘플 데이터 기준이에요. 실제 캡처는 이 자리에 넣어서 시연할게요.""")
+이 화면의 숫자도 전부 샘플 데이터 기준이에요. 왼쪽은 시장 분석 히트맵, 오른쪽은 지도 화면이에요.""")
 
 
 def s10(prs):
@@ -534,10 +559,10 @@ def s10(prs):
 def s11(prs):
     s = new_slide(prs)
     header(s, 11, "FEATURE ③ UI/UX DESIGN", "Living Editorial 디자인 시스템", "제가 가장 오래 다듬은 부분 — 따뜻한 잡지 톤 안에 데이터의 신뢰감을 담았어요")
-    placeholder(s, CX, TOP, 5.3, 2.95, "캡처: /\n(메인 · 풀블리드 히어로 · 페르소나)")
-    placeholder(s, 6.35, TOP, 1.65, 2.95, "캡처\n모바일\n(Drawer)")
+    picture(s, CX, TOP, 5.3, 2.95, "capture_home.jpg")
+    picture(s, 6.35, TOP, 1.65, 2.95, "capture_mobile.jpg")
     bullets(s, 8.3, TOP, 4.23, 3.0, [("Living Editorial", "웜 아이보리·잉크·클레이 팔레트, pill 버튼, 사진 밴드"), ("SUIT + Pretendard", "제목·본문 2종, H1 32 ~ Caption 13"),
-                                      ("반응형 12컬럼", "Desktop ≥1280 · Tablet ≥768, 모바일 우측 Drawer"), ("신뢰 장치", "'참고 이미지' 라벨, 로드 실패 시 SVG 대체")], tsize=13, bsize=11, gap=6)
+                                      ("반응형 12컬럼", "Desktop ≥1280 · Tablet ≥768, 모바일은 메뉴 Drawer"), ("신뢰 장치", "'참고 이미지' 라벨, 로드 실패 시 SVG 대체")], tsize=13, bsize=11, gap=6)
     text(s, CX, 5.15, 4, 0.3, "컬러 토큰", size=13, bold=True, check=False)
     sw = [("Ink", INK, "FFFFFF"), ("Ivory", IVORY, INK), ("Clay", CLAY, "FFFFFF"), ("Sage", SAGE, "FFFFFF"), ("상승", UP, "FFFFFF"), ("하락", DOWN, "FFFFFF"), ("보합", FLAT, "FFFFFF"), ("추천", PICK, "FFFFFF"), ("주의", WARN, "FFFFFF")]
     x = CX
@@ -550,7 +575,7 @@ def s11(prs):
     notes(s, """
 이 부분은 제가 가장 오래 다듬은 영역이에요. 처음에는 파란 대시보드 느낌이었는데, 집을 고르는 서비스라면 더 따뜻하면서도 숫자는 믿음직해야 한다고 생각해서 잡지 같은 톤으로 전면 개편했어요. 웜 아이보리 배경에 잉크색 글자, 포인트는 클레이 색이고, 제목은 SUIT, 본문은 프리텐다드 두 가지 폰트만 써요.
 레이아웃은 12컬럼 그리드에 데스크톱 1280 이상, 태블릿 768 이상 기준이고, 모바일에서는 햄버거 메뉴로 우측 드로어가 열려요. 상승은 빨강, 하락은 파랑 같은 의미 색상은 차트와 지도, 배지에서 똑같이 써서 학습 비용을 줄였어요.
-그리고 신뢰를 위한 디테일도 있어요. 단지 사진은 실제 사진이 아니라서 '참고 이미지'라고 라벨을 붙였고, 이미지가 로드 실패하면 SVG 일러스트로 대체돼요. 실제 캡처는 이 자리에 넣어서 보여드릴게요.""")
+그리고 신뢰를 위한 디테일도 있어요. 단지 사진은 실제 사진이 아니라서 '참고 이미지'라고 라벨을 붙였고, 이미지가 로드 실패하면 SVG 일러스트로 대체돼요. 왼쪽이 메인, 오른쪽이 모바일 화면이에요.""")
 
 
 def s12(prs):
@@ -673,15 +698,17 @@ def s16(prs):
     text(s, 9.3, 1.25, 3.23, 2.2, [P(R("데모  ", bold=True, color="FFFFFF"), R("aptpick.netlify.app", color="D8D2C9"), after=7), P(R("운영  ", bold=True, color="FFFFFF"), R("aptpick.onrender.com", color="D8D2C9"), after=7),
                                   P(R("API  ", bold=True, color="FFFFFF"), R("aptpick-api.onrender.com/docs", color="D8D2C9"), after=7), P(R("AWS  ", bold=True, color="FFFFFF"), R("aptpick.duckdns.org (구성 예정)", color="D8D2C9"), after=7),
                                   P(R("GitHub  ", bold=True, color="FFFFFF"), R("fsclass-n/aptpick", color="D8D2C9"), after=0)], size=11, line=1.2)
-    placeholder(s, 9.3, 3.7, 1.55, 1.55, "QR\nGitHub", dark=True)
-    placeholder(s, 10.98, 3.7, 1.55, 1.55, "QR\n라이브 데모", dark=True)
-    text(s, 9.3, 5.4, 3.23, 0.9, "테스트 관리자: 로그인 화면의 '테스트 관리자' 버튼 — 읽기 전용, 개인정보 마스킹", size=11, color="B9B1A7", line=1.2, check=False)
+    qr(s, 9.3, 3.7, 1.55, "https://github.com/fsclass-n/aptpick")
+    qr(s, 10.98, 3.7, 1.55, "https://aptpick.netlify.app")
+    text(s, 9.3, 5.28, 1.55, 0.3, "GitHub", size=11, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER, check=False, after=0)
+    text(s, 10.98, 5.28, 1.55, 0.3, "라이브 데모", size=11, bold=True, color="FFFFFF", align=PP_ALIGN.CENTER, check=False, after=0)
+    text(s, 9.3, 5.75, 3.23, 0.8, "테스트 관리자: 로그인 화면의 '테스트 관리자' 버튼 — 읽기 전용, 개인정보 마스킹", size=11, color="B9B1A7", line=1.2, check=False)
     footer(s, 16, dark=True)
     notes(s, """
 발표를 마무리할게요. 경청해 주셔서 감사합니다. 질문 받기 전에 시연 동선을 간단히 안내드릴게요.
 먼저 메인에서 Life Pick의 '아이 키우는 가족'을 눌러서 조건이 채워지는 걸 보여드리고, 추천 결과의 점수와 라이프 태그를 확인해요. 그다음 단지 상세에서 실거래와 호가, AI 적정가가 어떻게 구분돼 보이는지, AI 가격 예측에서는 예측 범위와 모델 성능이 공개되는 걸 보여드릴게요.
 마지막으로 로그인 화면에서 테스트 관리자 버튼으로 들어가 관리자 화면을 둘러보고, 쓰기를 시도하면 버튼이 비활성화되고 서버가 403으로 막는 것까지 확인할 수 있어요.
-링크와 QR은 화면 오른쪽에 있어요. 질문 편하게 해 주세요. 샘플 데이터 기준 수치나 아직 연동하지 않은 부분도 솔직하게 답변드릴게요.""")
+링크와 QR 두 개(GitHub, 라이브 데모)는 화면 오른쪽에 있어요. 질문 편하게 해 주세요. 샘플 데이터 기준 수치나 아직 연동하지 않은 부분도 솔직하게 답변드릴게요.""")
 
 
 def main():
