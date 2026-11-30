@@ -34,7 +34,10 @@ def clip_slide(sc):
     out = CLIPS / f"{sc['id']}.mp4"
     img = WORK / "slides" / f"슬라이드{sc['slide']}.PNG"
     n = int(sc["dur"] * FPS)
-    sh("ffmpeg", "-y", "-loop", "1", "-framerate", FPS, "-i", img, "-frames:v", n, "-vf", "scale=1920:1080,format=yuv420p", *VENC, "-an", out)
+    zin = sc["slide"] % 2 == 0
+    z = f"1+0.045*on/{n}" if zin else f"1.045-0.045*on/{n}"
+    vf = f"scale=3840:2160,zoompan=z='{z}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s=1920x1080:fps={FPS},format=yuv420p"
+    sh("ffmpeg", "-y", "-i", img, "-frames:v", n, "-vf", vf, *VENC, "-an", out)
     return out
 
 
