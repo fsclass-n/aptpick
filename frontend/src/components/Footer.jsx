@@ -9,7 +9,7 @@ import { PERSONAS } from '../utils/lifestyle'
 const COLS = [
   { title: '서비스', links: [['아파트 찾기', '/search'], ['지도 탐색', '/map'], ['시장 분석', '/market'], ['AI 가격 예측', '/predict'], ['부동산 리포트', '/reports']] },
   { title: 'Life Pick', links: [...PERSONAS.map((p) => [p.title, `/recommend?persona=${p.id}`]), ['조건 직접 설정', '/recommend']] },
-  { title: '정책 · 데이터', links: [['이용약관', '/policy/terms'], ['개인정보처리방침', '/policy/privacy', true], ['데이터 출처 및 API 제공기관', '/policy/data'], ['프로젝트 안내 · 팀 정보', '/about']] },
+  { title: '정책 · 데이터', links: [['이용약관', '/policy/terms'], ['개인정보처리방침', '/policy/privacy', true], ['데이터 출처 및 API 제공기관', '/policy/data'], ['프로젝트 안내 · 팀 정보', '/about'], ['활용 가이드', '/guide']] },
 ]
 
 // 브랜드 아이콘 (lucide 에 브랜드 로고가 없어 단순 SVG 패스 사용)

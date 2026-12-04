@@ -22,6 +22,7 @@ export const NAV = [
     { to: '/market', label: '지역별 시장 동향' }, { to: '/predict', label: 'AI 가격 예측' }] },
   { to: '/reports', label: '리포트' },
   { to: '/favorites', label: '관심 매물' },
+  { to: '/guide', label: '활용 가이드' },
 ]
 
 // Life Pick 메가 메뉴: 라이프스타일 페르소나별 AI 추천 바로가기

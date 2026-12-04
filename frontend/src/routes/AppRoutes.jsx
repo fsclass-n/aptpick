@@ -20,6 +20,7 @@ const Reports = lazy(() => import('../pages/Reports'))
 const ReportDetail = lazy(() => import('../pages/ReportDetail'))
 const OAuthCallback = lazy(() => import('../pages/OAuthCallback'))
 const About = lazy(() => import('../pages/About'))
+const Guide = lazy(() => import('../pages/Guide'))
 const Policy = lazy(() => import('../pages/Policy'))
 const AdminLayout = lazy(() => import('../layouts/AdminLayout'))
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
@@ -67,6 +68,7 @@ export default function AppRoutes() {
           <Route path="operations" element={<AdminOperations />} />
         </Route>
         <Route path="about" element={<About />} />
+        <Route path="guide" element={<Guide />} />
         <Route path="policy/:kind" element={<Policy />} />
         <Route path="*" element={<NotFound />} />
       </Route>
